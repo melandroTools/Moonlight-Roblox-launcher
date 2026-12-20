@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Melandro. All rights reserved.
 // Moonlight is an unofficial launcher utility. It opens Roblox's official website
-// and never edits the Roblox app or handles Roblox credentials.
+// and only writes the officially allowlisted local client settings when requested.
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -12,14 +12,17 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Web.Script.Serialization;
 
 [assembly: AssemblyTitle("Moonlight")]
 [assembly: AssemblyDescription("Unofficial Roblox experience launcher")]
 [assembly: AssemblyCompany("Melandro")]
 [assembly: AssemblyProduct("Moonlight")]
 [assembly: AssemblyCopyright("Copyright © 2026 Melandro")]
-[assembly: AssemblyVersion("1.0.1.0")]
-[assembly: AssemblyFileVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 namespace MoonlightLauncher
 {
@@ -78,18 +81,16 @@ namespace MoonlightLauncher
 
     internal static class Theme
     {
-        public static bool Light;
-
-        public static Color Background { get { return Light ? Color.FromArgb(241, 241, 247) : Color.FromArgb(8, 8, 13); } }
-        public static Color Card { get { return Light ? Color.FromArgb(252, 252, 255) : Color.FromArgb(20, 20, 29); } }
-        public static Color CardAlt { get { return Light ? Color.FromArgb(244, 243, 250) : Color.FromArgb(27, 27, 39); } }
-        public static Color Text { get { return Light ? Color.FromArgb(27, 27, 38) : Color.FromArgb(244, 242, 250); } }
-        public static Color Muted { get { return Light ? Color.FromArgb(91, 91, 108) : Color.FromArgb(171, 169, 185); } }
-        public static Color Soft { get { return Light ? Color.FromArgb(121, 120, 137) : Color.FromArgb(121, 119, 137); } }
-        public static Color Accent { get { return Light ? Color.FromArgb(91, 70, 171) : Color.FromArgb(199, 184, 255); } }
-        public static Color AccentDeep { get { return Light ? Color.FromArgb(72, 54, 145) : Color.FromArgb(151, 127, 235); } }
-        public static Color Border { get { return Light ? Color.FromArgb(221, 219, 233) : Color.FromArgb(52, 51, 67); } }
-        public static Color Mint { get { return Light ? Color.FromArgb(26, 124, 96) : Color.FromArgb(174, 235, 210); } }
+        public static Color Background { get { return Color.FromArgb(5, 5, 5); } }
+        public static Color Card { get { return Color.FromArgb(15, 15, 18); } }
+        public static Color CardAlt { get { return Color.FromArgb(23, 23, 23); } }
+        public static Color Text { get { return Color.FromArgb(247, 247, 249); } }
+        public static Color Muted { get { return Color.FromArgb(185, 185, 185); } }
+        public static Color Soft { get { return Color.FromArgb(133, 133, 133); } }
+        public static Color Accent { get { return Color.FromArgb(247, 247, 249); } }
+        public static Color AccentDeep { get { return Color.FromArgb(219, 219, 219); } }
+        public static Color Border { get { return Color.FromArgb(49, 49, 49); } }
+        public static Color Mint { get { return Color.FromArgb(224, 224, 224); } }
     }
 
     internal sealed class MoonForm : Form
@@ -130,6 +131,7 @@ namespace MoonlightLauncher
         private Label clearRecentLabel;
         private Button launchButton;
         private Button copyButton;
+        private Button graphicsButton;
         private Button saveButton;
         private Button signInButton;
         private readonly List<Label> labels = new List<Label>();
@@ -157,7 +159,7 @@ namespace MoonlightLauncher
             LoadSavedItems();
             BuildWindow();
             RenderLists();
-            SetTheme(false);
+            SetTheme();
 
             Opacity = 0.0;
             entranceTimer = new Timer();
@@ -234,7 +236,7 @@ namespace MoonlightLauncher
             Panel bar = new Panel();
             bar.Dock = DockStyle.Top;
             bar.Height = 72;
-            bar.BackColor = Theme.Light ? Color.FromArgb(247, 247, 252) : Color.FromArgb(13, 13, 20);
+            bar.BackColor = Color.FromArgb(13, 13, 13);
             bar.Paint += delegate(object sender, PaintEventArgs e)
             {
                 using (Pen pen = new Pen(Theme.Border)) e.Graphics.DrawLine(pen, 0, bar.Height - 1, bar.Width, bar.Height - 1);
@@ -266,15 +268,12 @@ namespace MoonlightLauncher
             copyright.Location = new Point(Width - 480, 23);
             bar.Controls.Add(copyright);
 
-            themeButton = MakeLabel("◐", 15F, FontStyle.Regular, Theme.Accent);
+            themeButton = MakeLabel("☾", 15F, FontStyle.Regular, Theme.Accent);
             themeButton.TextAlign = ContentAlignment.MiddleCenter;
-            themeButton.Cursor = Cursors.Hand;
+            themeButton.Cursor = Cursors.Default;
             themeButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             themeButton.Size = new Size(38, 34);
             themeButton.Location = new Point(Width - 337, 19);
-            themeButton.Click += delegate { SetTheme(!Theme.Light); };
-            themeButton.MouseEnter += delegate { themeButton.ForeColor = Theme.Text; };
-            themeButton.MouseLeave += delegate { themeButton.ForeColor = Theme.Accent; };
             bar.Controls.Add(themeButton);
 
             signInButton = CreateButton("Sign in on Roblox", ButtonKind.Secondary);
@@ -359,7 +358,7 @@ namespace MoonlightLauncher
             experienceBox.Location = new Point(22, 141);
             experienceBox.Size = new Size(420, 39);
             experienceBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            experienceBox.BackColor = Theme.Light ? Color.FromArgb(248, 248, 252) : Color.FromArgb(10, 10, 16);
+            experienceBox.BackColor = Color.FromArgb(10, 10, 10);
             experienceBox.ForeColor = Theme.Text;
             experienceBox.BorderStyle = BorderStyle.FixedSingle;
             experienceBox.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
@@ -384,6 +383,15 @@ namespace MoonlightLauncher
             copyButton.Enabled = false;
             copyButton.Click += delegate { if (validPlaceId.Length > 0) CopyExperienceLink(validPlaceId); };
             launchCard.Controls.Add(copyButton);
+
+            graphicsButton = CreateButton("Graphics & Flags", ButtonKind.Secondary);
+            graphicsButton.Location = new Point(376, 220);
+            graphicsButton.Size = new Size(150, 42);
+            graphicsButton.Click += delegate
+            {
+                using (GraphicsForm graphics = new GraphicsForm()) graphics.ShowDialog(this);
+            };
+            launchCard.Controls.Add(graphicsButton);
 
             statusLabel = MakeLabel("Paste an ID or experience link to get started.", 8F, FontStyle.Regular, Theme.Muted);
             statusLabel.Location = new Point(23, 271);
@@ -975,13 +983,12 @@ namespace MoonlightLauncher
             return button;
         }
 
-        private void SetTheme(bool light)
+        private void SetTheme()
         {
-            Theme.Light = light;
             BackColor = Theme.Background;
             ForeColor = Theme.Text;
             if (starField != null) starField.Invalidate();
-            if (titleBar != null) titleBar.BackColor = light ? Color.FromArgb(247, 247, 252) : Color.FromArgb(13, 13, 20);
+            if (titleBar != null) titleBar.BackColor = Color.FromArgb(13, 13, 13);
             foreach (Panel card in cards) { card.BackColor = Theme.Card; card.Invalidate(); }
             foreach (Label label in labels)
             {
@@ -994,10 +1001,10 @@ namespace MoonlightLauncher
                 else label.ForeColor = Theme.Text;
                 if (label.Parent == favoritesList || label.Parent == recentList) label.BackColor = Theme.CardAlt;
             }
-            if (experienceBox != null) { experienceBox.BackColor = light ? Color.FromArgb(248, 248, 252) : Color.FromArgb(10, 10, 16); experienceBox.ForeColor = Theme.Text; }
+            if (experienceBox != null) { experienceBox.BackColor = Color.FromArgb(8, 8, 8); experienceBox.ForeColor = Theme.Text; }
             if (favoritesList != null) favoritesList.BackColor = Theme.Card;
             if (recentList != null) recentList.BackColor = Theme.Card;
-            if (themeButton != null) { themeButton.Text = light ? "☾" : "☼"; themeButton.ForeColor = Theme.AccentDeep; }
+            if (themeButton != null) { themeButton.Text = "☾"; themeButton.ForeColor = Theme.AccentDeep; }
             foreach (Control control in Controls) RefreshButtonTheme(control);
             if (launchCard != null) { launchCard.Invalidate(); libraryCard.Invalidate(); }
             if (favoritesList != null) RenderLists();
@@ -1019,7 +1026,7 @@ namespace MoonlightLauncher
         public MoonLogo()
         {
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true);
-            BackColor = Color.FromArgb(13, 13, 20);
+            BackColor = Color.FromArgb(15, 15, 18);
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -1028,18 +1035,18 @@ namespace MoonlightLauncher
             g.SmoothingMode = SmoothingMode.AntiAlias;
             Rectangle bounds = new Rectangle(1, 1, Width - 3, Height - 3);
             using (GraphicsPath path = MoonForm.RoundedRectangle(bounds, 13))
-            using (LinearGradientBrush background = new LinearGradientBrush(bounds, Color.FromArgb(38, 36, 56), Color.FromArgb(13, 13, 20), 35F))
+            using (LinearGradientBrush background = new LinearGradientBrush(bounds, Color.FromArgb(38, 38, 41), Color.FromArgb(10, 10, 12), 35F))
             {
                 g.FillPath(background, path);
-                using (Pen border = new Pen(Color.FromArgb(75, 69, 98))) g.DrawPath(border, path);
+                using (Pen border = new Pen(Color.FromArgb(91, 91, 96))) g.DrawPath(border, path);
             }
-            using (SolidBrush moon = new SolidBrush(Color.FromArgb(235, 231, 255)))
-            using (SolidBrush cut = new SolidBrush(Theme.Light ? Color.FromArgb(247, 247, 252) : Color.FromArgb(20, 20, 29)))
+            using (SolidBrush moon = new SolidBrush(Color.FromArgb(247, 247, 249)))
+            using (SolidBrush cut = new SolidBrush(Theme.Card))
             {
                 g.FillEllipse(moon, 12, 10, 25, 25);
                 g.FillEllipse(cut, 20, 7, 23, 23);
             }
-            using (SolidBrush star = new SolidBrush(Color.FromArgb(219, 211, 255)))
+            using (SolidBrush star = new SolidBrush(Color.FromArgb(220, 220, 223)))
             {
                 g.FillEllipse(star, 9, 31, 2, 2);
                 g.FillEllipse(star, 37, 34, 2, 2);
@@ -1088,21 +1095,21 @@ namespace MoonlightLauncher
             Color text;
             if (kind == ButtonKind.Primary)
             {
-                top = Theme.Light ? Color.FromArgb(116, 96, 196) : Color.FromArgb(222, 214, 255);
-                bottom = Theme.Light ? Color.FromArgb(91, 70, 171) : Color.FromArgb(184, 166, 255);
-                text = Theme.Light ? Color.White : Color.FromArgb(26, 23, 39);
+                top = Color.FromArgb(250, 250, 252);
+                bottom = Color.FromArgb(190, 190, 195);
+                text = Color.FromArgb(16, 16, 19);
             }
             else if (kind == ButtonKind.Quiet)
             {
-                top = Theme.Light ? Color.FromArgb(243, 242, 250) : Color.FromArgb(32, 31, 44);
+                top = Color.FromArgb(29, 29, 32);
                 bottom = top;
-                text = Theme.Light ? Color.FromArgb(74, 72, 92) : Color.FromArgb(190, 185, 210);
+                text = Color.FromArgb(190, 190, 195);
             }
             else
             {
-                top = Theme.Light ? Color.FromArgb(250, 249, 255) : Color.FromArgb(38, 37, 53);
-                bottom = Theme.Light ? Color.FromArgb(238, 236, 248) : Color.FromArgb(29, 28, 42);
-                text = Theme.Light ? Color.FromArgb(67, 60, 104) : Color.FromArgb(220, 214, 244);
+                top = Color.FromArgb(35, 35, 39);
+                bottom = Color.FromArgb(26, 26, 29);
+                text = Color.FromArgb(228, 228, 231);
             }
             if (hoverAmount > 0F)
             {
@@ -1167,14 +1174,14 @@ namespace MoonlightLauncher
             g.SmoothingMode = SmoothingMode.AntiAlias;
             Rectangle rect = ClientRectangle;
             if (rect.Width < 1 || rect.Height < 1) return;
-            Color bg1 = Theme.Light ? Color.FromArgb(245, 245, 251) : Color.FromArgb(9, 9, 15);
-            Color bg2 = Theme.Light ? Color.FromArgb(229, 228, 240) : Color.FromArgb(18, 17, 29);
+            Color bg1 = Color.FromArgb(6, 6, 8);
+            Color bg2 = Color.FromArgb(20, 20, 22);
             using (LinearGradientBrush bg = new LinearGradientBrush(rect, bg1, bg2, 35F)) g.FillRectangle(bg, rect);
 
             RectangleF glowRect = new RectangleF(Width * 0.62F, -Height * 0.55F, Width * 0.72F, Height * 1.2F);
             using (PathGradientBrush glow = new PathGradientBrush(CreateEllipsePoints(glowRect)))
             {
-                glow.CenterColor = Theme.Light ? Color.FromArgb(40, 110, 94, 184) : Color.FromArgb(44, 137, 113, 222);
+                glow.CenterColor = Color.FromArgb(36, 215, 215, 220);
                 Color[] edgeColors = new Color[16];
                 for (int i = 0; i < edgeColors.Length; i++) edgeColors[i] = Color.FromArgb(0, bg1);
                 glow.SurroundColors = edgeColors;
@@ -1184,15 +1191,15 @@ namespace MoonlightLauncher
             foreach (Star star in stars)
             {
                 float alpha = 0.24F + 0.58F * (0.5F + 0.5F * (float)Math.Sin(tick * star.Speed + star.Phase));
-                int a = (int)(alpha * (Theme.Light ? 120 : 210));
-                using (SolidBrush brush = new SolidBrush(Color.FromArgb(a, Theme.Light ? Color.FromArgb(87, 82, 122) : Color.FromArgb(230, 226, 255))))
+                int a = (int)(alpha * 210);
+                using (SolidBrush brush = new SolidBrush(Color.FromArgb(a, Color.FromArgb(232, 232, 235))))
                     g.FillEllipse(brush, star.X * Width, star.Y * Height, star.Size, star.Size);
             }
 
             if (((int)(tick * 10)) % 97 < 4)
             {
                 float x = (tick * 52F) % Math.Max(1, Width);
-                using (Pen trail = new Pen(Color.FromArgb(Theme.Light ? 90 : 125, Theme.Light ? Color.FromArgb(114, 101, 164) : Color.FromArgb(210, 199, 255)), 1.2F))
+                using (Pen trail = new Pen(Color.FromArgb(125, Color.FromArgb(232, 232, 235)), 1.2F))
                     g.DrawLine(trail, x, 40, x - 24, 54);
             }
         }
@@ -1206,6 +1213,470 @@ namespace MoonlightLauncher
                 points[i] = new PointF(rect.X + rect.Width / 2F + (float)Math.Cos(angle) * rect.Width / 2F, rect.Y + rect.Height / 2F + (float)Math.Sin(angle) * rect.Height / 2F);
             }
             return points;
+        }
+    }
+
+    internal sealed class GraphicsForm : Form
+    {
+        private sealed class FlagDefinition
+        {
+            public string Section;
+            public string Key;
+            public string Description;
+            public bool IsBoolean;
+
+            public FlagDefinition(string section, string key, string description, bool isBoolean)
+            {
+                Section = section;
+                Key = key;
+                Description = description;
+                IsBoolean = isBoolean;
+            }
+        }
+
+        private sealed class FlagEditorRow
+        {
+            public FlagDefinition Definition;
+            public ComboBox BooleanValue;
+            public TextBox IntegerValue;
+        }
+
+        private static readonly FlagDefinition[] AllowedFlags = new FlagDefinition[]
+        {
+            new FlagDefinition("Geometry", "DFIntCSGLevelOfDetailSwitchingDistance", "Overall geometry detail switching distance.", false),
+            new FlagDefinition("Geometry", "DFIntCSGLevelOfDetailSwitchingDistanceL12", "Geometry detail distance between levels 1 and 2.", false),
+            new FlagDefinition("Geometry", "DFIntCSGLevelOfDetailSwitchingDistanceL23", "Geometry detail distance between levels 2 and 3.", false),
+            new FlagDefinition("Geometry", "DFIntCSGLevelOfDetailSwitchingDistanceL34", "Geometry detail distance between levels 3 and 4.", false),
+            new FlagDefinition("Rendering", "FFlagHandleAltEnterFullscreenManually", "Controls manual Alt+Enter fullscreen handling.", true),
+            new FlagDefinition("Rendering", "DFFlagTextureQualityOverrideEnabled", "Enables the local texture quality override below.", true),
+            new FlagDefinition("Rendering", "DFIntTextureQualityOverride", "Texture quality override value.", false),
+            new FlagDefinition("Rendering", "FIntDebugForceMSAASamples", "Rendering antialiasing sample count.", false),
+            new FlagDefinition("Rendering", "DFFlagDisableDPIScale", "Disables Roblox interface DPI scaling.", true),
+            new FlagDefinition("Rendering", "FFlagDebugGraphicsPreferD3D11", "Prefer the Direct3D 11 graphics backend.", true),
+            new FlagDefinition("Rendering", "FFlagDebugSkyGray", "Use the gray debug sky. This can change how an experience looks.", true),
+            new FlagDefinition("Rendering", "DFFlagDebugPauseVoxelizer", "Pause voxelizer updates (debug option; may affect visuals).", true),
+            new FlagDefinition("Rendering", "DFIntDebugFRMQualityLevelOverride", "Rendering quality level override.", false),
+            new FlagDefinition("Rendering", "FIntFRMMaxGrassDistance", "Maximum grass rendering distance.", false),
+            new FlagDefinition("Rendering", "FIntFRMMinGrassDistance", "Minimum grass rendering distance.", false),
+            new FlagDefinition("Rendering", "FFlagDebugGraphicsPreferVulkan", "Prefer the Vulkan graphics backend.", true),
+            new FlagDefinition("Rendering", "FFlagDebugGraphicsPreferOpenGL", "Prefer the OpenGL graphics backend.", true),
+            new FlagDefinition("User interface", "FIntGrassMovementReducedMotionFactor", "Reduced grass movement factor.", false)
+        };
+
+        private readonly Dictionary<string, FlagEditorRow> editors = new Dictionary<string, FlagEditorRow>();
+        private readonly ToolTip toolTip = new ToolTip();
+        private FlowLayoutPanel flagList;
+        private Label clientPathLabel;
+        private Label statusLabel;
+        private Button applyButton;
+        private string clientVersionDirectory;
+        private string configFilePath;
+
+        public GraphicsForm()
+        {
+            Text = "Moonlight — Graphics & FastFlags";
+            StartPosition = FormStartPosition.CenterParent;
+            FormBorderStyle = FormBorderStyle.Sizable;
+            MinimumSize = new Size(820, 680);
+            Size = new Size(980, 790);
+            BackColor = Theme.Background;
+            ForeColor = Theme.Text;
+            Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
+            BuildInterface();
+            DetectClient();
+            LoadCurrentSettings();
+        }
+
+        private void BuildInterface()
+        {
+            TableLayoutPanel layout = new TableLayoutPanel();
+            layout.Dock = DockStyle.Fill;
+            layout.BackColor = Theme.Background;
+            layout.Padding = new Padding(20, 14, 20, 16);
+            layout.ColumnCount = 1;
+            layout.RowCount = 3;
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 101F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 122F));
+
+            Panel intro = new Panel();
+            intro.Dock = DockStyle.Fill;
+            intro.BackColor = Color.Transparent;
+
+            Label eyebrow = MakeGraphicsLabel("MOONLIGHT  /  GRAPHICS", 8F, FontStyle.Bold, Theme.AccentDeep);
+            eyebrow.Location = new Point(0, 0);
+            eyebrow.Size = new Size(360, 18);
+            intro.Controls.Add(eyebrow);
+
+            Label title = MakeGraphicsLabel("Graphics & allowed FastFlags", 20F, FontStyle.Bold, Theme.Text);
+            title.Location = new Point(0, 20);
+            title.Size = new Size(560, 32);
+            intro.Controls.Add(title);
+
+            Label blurb = MakeGraphicsLabel("Only Roblox's published local-client allowlist is editable here. Leave a value unchanged to keep Roblox's current setting.", 8F, FontStyle.Regular, Theme.Muted);
+            blurb.Location = new Point(1, 57);
+            blurb.Size = new Size(820, 22);
+            intro.Controls.Add(blurb);
+
+            clientPathLabel = MakeGraphicsLabel("Looking for the official Roblox desktop client…", 7.5F, FontStyle.Regular, Theme.Soft);
+            clientPathLabel.Location = new Point(1, 80);
+            clientPathLabel.Size = new Size(820, 18);
+            intro.Controls.Add(clientPathLabel);
+
+            flagList = new FlowLayoutPanel();
+            flagList.Dock = DockStyle.Fill;
+            flagList.FlowDirection = FlowDirection.TopDown;
+            flagList.WrapContents = false;
+            flagList.AutoScroll = true;
+            flagList.BackColor = Theme.Background;
+            flagList.Padding = new Padding(0, 3, 8, 3);
+            string lastSection = "";
+            foreach (FlagDefinition definition in AllowedFlags)
+            {
+                if (definition.Section != lastSection)
+                {
+                    Label section = MakeGraphicsLabel(definition.Section.ToUpperInvariant(), 7.5F, FontStyle.Bold, Theme.AccentDeep);
+                    section.Height = 24;
+                    section.Margin = new Padding(2, 5, 0, 0);
+                    section.Width = 800;
+                    flagList.Controls.Add(section);
+                    lastSection = definition.Section;
+                }
+                FlagEditorRow row = CreateEditorRow(definition);
+                editors.Add(definition.Key, row);
+                flagList.Controls.Add(CreateFlagRow(row));
+            }
+
+            Panel footer = new Panel();
+            footer.Dock = DockStyle.Fill;
+            footer.BackColor = Color.Transparent;
+            statusLabel = MakeGraphicsLabel("Settings have not been changed.", 8F, FontStyle.Regular, Theme.Muted);
+            statusLabel.Location = new Point(0, 0);
+            statusLabel.Size = new Size(850, 22);
+            footer.Controls.Add(statusLabel);
+
+            FlowLayoutPanel actions = new FlowLayoutPanel();
+            actions.Location = new Point(0, 26);
+            actions.Size = new Size(870, 42);
+            actions.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            actions.BackColor = Color.Transparent;
+            actions.WrapContents = false;
+
+            applyButton = new MoonButton("Apply selected settings", ButtonKind.Primary);
+            applyButton.Font = new Font("Segoe UI", 8F, FontStyle.Bold, GraphicsUnit.Point);
+            applyButton.Size = new Size(185, 38);
+            applyButton.Click += delegate { ApplySettings(); };
+            actions.Controls.Add(applyButton);
+
+            Button restore = new MoonButton("Restore backup", ButtonKind.Secondary);
+            restore.Font = new Font("Segoe UI", 8F, FontStyle.Bold, GraphicsUnit.Point);
+            restore.Size = new Size(142, 38);
+            restore.Click += delegate { RestoreBackup(); };
+            actions.Controls.Add(restore);
+
+            Button help = new MoonButton("Roblox graphics help", ButtonKind.Secondary);
+            help.Font = new Font("Segoe UI", 8F, FontStyle.Bold, GraphicsUnit.Point);
+            help.Size = new Size(158, 38);
+            help.Click += delegate { OpenGraphicsHelp(); };
+            actions.Controls.Add(help);
+            footer.Controls.Add(actions);
+
+            Label note = MakeGraphicsLabel("Close Roblox before applying. Changes take effect the next time the official Roblox client starts. Roblox may ignore a flag or change its allowlist.", 7.2F, FontStyle.Regular, Theme.Soft);
+            note.Location = new Point(0, 76);
+            note.Size = new Size(870, 35);
+            footer.Controls.Add(note);
+
+            layout.Controls.Add(intro, 0, 0);
+            layout.Controls.Add(flagList, 0, 1);
+            layout.Controls.Add(footer, 0, 2);
+            Controls.Add(layout);
+        }
+
+        private FlagEditorRow CreateEditorRow(FlagDefinition definition)
+        {
+            FlagEditorRow row = new FlagEditorRow();
+            row.Definition = definition;
+            if (definition.IsBoolean)
+            {
+                row.BooleanValue = new ComboBox();
+                row.BooleanValue.DropDownStyle = ComboBoxStyle.DropDownList;
+                row.BooleanValue.Items.Add("Unchanged");
+                row.BooleanValue.Items.Add("True");
+                row.BooleanValue.Items.Add("False");
+                row.BooleanValue.SelectedIndex = 0;
+                row.BooleanValue.BackColor = Color.FromArgb(15, 15, 18);
+                row.BooleanValue.ForeColor = Theme.Text;
+            }
+            else
+            {
+                row.IntegerValue = new TextBox();
+                row.IntegerValue.BackColor = Color.FromArgb(8, 8, 10);
+                row.IntegerValue.ForeColor = Theme.Text;
+                row.IntegerValue.BorderStyle = BorderStyle.FixedSingle;
+                row.IntegerValue.Font = new Font("Segoe UI", 8F, FontStyle.Regular, GraphicsUnit.Point);
+            }
+            return row;
+        }
+
+        private Panel CreateFlagRow(FlagEditorRow row)
+        {
+            Panel card = new Panel();
+            card.Height = row.Definition.IsBoolean ? 60 : 66;
+            card.Width = Math.Max(700, flagList.ClientSize.Width - 26);
+            card.Margin = new Padding(0, 0, 0, 5);
+            card.BackColor = Theme.Card;
+            card.Paint += delegate(object sender, PaintEventArgs e)
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                using (Pen pen = new Pen(Theme.Border))
+                using (GraphicsPath path = MoonForm.RoundedRectangle(new Rectangle(0, 0, Math.Max(1, card.Width - 1), Math.Max(1, card.Height - 1)), 10))
+                    e.Graphics.DrawPath(pen, path);
+            };
+
+            Label key = MakeGraphicsLabel(row.Definition.Key, 7.6F, FontStyle.Bold, Theme.Text);
+            key.Location = new Point(12, 8);
+            key.Size = new Size(Math.Max(300, card.Width - 200), 18);
+            key.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            card.Controls.Add(key);
+
+            Label description = MakeGraphicsLabel(row.Definition.Description, 7.2F, FontStyle.Regular, Theme.Soft);
+            description.Location = new Point(12, 29);
+            description.Size = new Size(Math.Max(300, card.Width - 200), 22);
+            description.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            card.Controls.Add(description);
+            toolTip.SetToolTip(key, "This exact name is on Roblox's published local-client FastFlag allowlist.");
+
+            if (row.Definition.IsBoolean)
+            {
+                row.BooleanValue.Location = new Point(card.Width - 161, 16);
+                row.BooleanValue.Size = new Size(145, 26);
+                row.BooleanValue.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+                card.Controls.Add(row.BooleanValue);
+            }
+            else
+            {
+                row.IntegerValue.Location = new Point(card.Width - 161, 16);
+                row.IntegerValue.Size = new Size(145, 28);
+                row.IntegerValue.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+                toolTip.SetToolTip(row.IntegerValue, "Optional: enter a 32-bit integer. Leave blank to keep Roblox's current value.");
+                card.Controls.Add(row.IntegerValue);
+            }
+
+            card.Resize += delegate
+            {
+                key.Width = Math.Max(300, card.ClientSize.Width - 200);
+                description.Width = Math.Max(300, card.ClientSize.Width - 200);
+                Control editor = row.BooleanValue != null ? (Control)row.BooleanValue : (Control)row.IntegerValue;
+                editor.Left = card.ClientSize.Width - 161;
+            };
+            flagList.Resize += delegate { card.Width = Math.Max(700, flagList.ClientSize.Width - 26); };
+            return card;
+        }
+
+        private Label MakeGraphicsLabel(string text, float size, FontStyle style, Color color)
+        {
+            Label label = new Label();
+            label.Text = text;
+            label.Font = new Font("Segoe UI", size, style, GraphicsUnit.Point);
+            label.ForeColor = color;
+            label.BackColor = Color.Transparent;
+            label.AutoEllipsis = true;
+            return label;
+        }
+
+        private void DetectClient()
+        {
+            string versionsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Roblox", "Versions");
+            DirectoryInfo newest = null;
+            try
+            {
+                if (Directory.Exists(versionsPath))
+                {
+                    foreach (string path in Directory.GetDirectories(versionsPath, "version-*"))
+                    {
+                        if (!File.Exists(Path.Combine(path, "RobloxPlayerBeta.exe"))) continue;
+                        DirectoryInfo candidate = new DirectoryInfo(path);
+                        if (newest == null || candidate.LastWriteTimeUtc > newest.LastWriteTimeUtc) newest = candidate;
+                    }
+                }
+            }
+            catch { }
+
+            if (newest == null)
+            {
+                clientVersionDirectory = null;
+                configFilePath = null;
+                clientPathLabel.Text = "Roblox desktop client not found. Install the official client, then reopen this page.";
+                applyButton.Enabled = false;
+                return;
+            }
+
+            clientVersionDirectory = newest.FullName;
+            configFilePath = Path.Combine(clientVersionDirectory, "ClientSettings", "ClientAppSettings.json");
+            clientPathLabel.Text = "Client detected · " + newest.Name + " · local settings only";
+            applyButton.Enabled = true;
+        }
+
+        private void LoadCurrentSettings()
+        {
+            foreach (FlagEditorRow row in editors.Values)
+            {
+                if (row.Definition.IsBoolean) row.BooleanValue.SelectedIndex = 0;
+                else row.IntegerValue.Text = "";
+            }
+            if (String.IsNullOrEmpty(configFilePath) || !File.Exists(configFilePath)) return;
+            try
+            {
+                Dictionary<string, object> settings = ReadSettings(configFilePath);
+                foreach (KeyValuePair<string, FlagEditorRow> pair in editors)
+                {
+                    object value;
+                    if (!settings.TryGetValue(pair.Key, out value) || value == null) continue;
+                    if (pair.Value.Definition.IsBoolean)
+                    {
+                        string text = Convert.ToString(value, CultureInfo.InvariantCulture);
+                        if (text.Equals("true", StringComparison.OrdinalIgnoreCase)) pair.Value.BooleanValue.SelectedIndex = 1;
+                        else if (text.Equals("false", StringComparison.OrdinalIgnoreCase)) pair.Value.BooleanValue.SelectedIndex = 2;
+                    }
+                    else pair.Value.IntegerValue.Text = Convert.ToString(value, CultureInfo.InvariantCulture);
+                }
+            }
+            catch (Exception ex)
+            {
+                statusLabel.Text = "Could not read the existing settings file: " + ex.Message;
+                statusLabel.ForeColor = Color.FromArgb(235, 190, 190);
+            }
+        }
+
+        private static Dictionary<string, object> ReadSettings(string path)
+        {
+            JavaScriptSerializer serializer = new JavaScriptSerializer();
+            serializer.MaxJsonLength = 1024 * 1024;
+            Dictionary<string, object> settings = serializer.Deserialize<Dictionary<string, object>>(File.ReadAllText(path, Encoding.UTF8));
+            return settings ?? new Dictionary<string, object>();
+        }
+
+        private void ApplySettings()
+        {
+            if (String.IsNullOrEmpty(configFilePath))
+            {
+                statusLabel.Text = "Install Roblox from roblox.com, then reopen Graphics & Flags.";
+                return;
+            }
+            if (Process.GetProcessesByName("RobloxPlayerBeta").Length > 0)
+            {
+                statusLabel.Text = "Close Roblox first; settings are applied for the next launch.";
+                return;
+            }
+
+            Dictionary<string, string> changes = new Dictionary<string, string>();
+            foreach (FlagEditorRow row in editors.Values)
+            {
+                if (row.Definition.IsBoolean)
+                {
+                    if (row.BooleanValue.SelectedIndex == 1) changes[row.Definition.Key] = "True";
+                    else if (row.BooleanValue.SelectedIndex == 2) changes[row.Definition.Key] = "False";
+                }
+                else if (row.IntegerValue.Text.Trim().Length > 0)
+                {
+                    int parsed;
+                    if (!Int32.TryParse(row.IntegerValue.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out parsed))
+                    {
+                        statusLabel.Text = "Enter a valid 32-bit integer for " + row.Definition.Key + ".";
+                        return;
+                    }
+                    changes[row.Definition.Key] = parsed.ToString(CultureInfo.InvariantCulture);
+                }
+            }
+            if (changes.Count == 0)
+            {
+                statusLabel.Text = "Choose at least one override before applying.";
+                return;
+            }
+
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(configFilePath));
+                BackupOriginalConfig();
+                Dictionary<string, object> settings = File.Exists(configFilePath) ? ReadSettings(configFilePath) : new Dictionary<string, object>();
+                foreach (KeyValuePair<string, string> change in changes) settings[change.Key] = change.Value;
+                JavaScriptSerializer serializer = new JavaScriptSerializer();
+                serializer.MaxJsonLength = 1024 * 1024;
+                string temporary = configFilePath + ".moonlight.tmp";
+                File.WriteAllText(temporary, serializer.Serialize(settings), new UTF8Encoding(false));
+                if (File.Exists(configFilePath)) File.Replace(temporary, configFilePath, null);
+                else File.Move(temporary, configFilePath);
+                statusLabel.ForeColor = Theme.Muted;
+                statusLabel.Text = "Applied " + changes.Count + " allowlisted setting(s). Restart Roblox for them to take effect.";
+            }
+            catch (Exception ex)
+            {
+                statusLabel.ForeColor = Color.FromArgb(235, 190, 190);
+                statusLabel.Text = "Could not apply settings: " + ex.Message;
+            }
+        }
+
+        private string BackupBasePath()
+        {
+            byte[] hash;
+            using (SHA256 algorithm = SHA256.Create()) hash = algorithm.ComputeHash(Encoding.UTF8.GetBytes(clientVersionDirectory ?? ""));
+            string shortHash = BitConverter.ToString(hash).Replace("-", "").Substring(0, 20);
+            string backupFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MoonlightLauncher", "RobloxBackups");
+            return Path.Combine(backupFolder, "ClientAppSettings-" + shortHash);
+        }
+
+        private void BackupOriginalConfig()
+        {
+            string backupBase = BackupBasePath();
+            string backupFile = backupBase + ".json";
+            string absentMarker = backupBase + ".missing";
+            Directory.CreateDirectory(Path.GetDirectoryName(backupBase));
+            if (File.Exists(backupFile) || File.Exists(absentMarker)) return;
+            if (File.Exists(configFilePath)) File.Copy(configFilePath, backupFile, false);
+            else File.WriteAllText(absentMarker, "No ClientAppSettings.json existed before Moonlight applied settings.", Encoding.UTF8);
+        }
+
+        private void RestoreBackup()
+        {
+            if (String.IsNullOrEmpty(configFilePath) || String.IsNullOrEmpty(clientVersionDirectory)) return;
+            if (Process.GetProcessesByName("RobloxPlayerBeta").Length > 0)
+            {
+                statusLabel.Text = "Close Roblox before restoring the settings backup.";
+                return;
+            }
+            string backupBase = BackupBasePath();
+            string backupFile = backupBase + ".json";
+            string absentMarker = backupBase + ".missing";
+            if (!File.Exists(backupFile) && !File.Exists(absentMarker))
+            {
+                statusLabel.Text = "No Moonlight backup exists for this Roblox version.";
+                return;
+            }
+            if (MessageBox.Show(this, "Restore the ClientAppSettings.json backup saved before Moonlight's first apply? This replaces the current settings file.", "Restore settings backup", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+
+            try
+            {
+                if (File.Exists(backupFile))
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(configFilePath));
+                    File.Copy(backupFile, configFilePath, true);
+                    File.Delete(backupFile);
+                }
+                else if (File.Exists(configFilePath)) File.Delete(configFilePath);
+                if (File.Exists(absentMarker)) File.Delete(absentMarker);
+                LoadCurrentSettings();
+                statusLabel.Text = "Original local settings restored. Roblox will read them next launch.";
+            }
+            catch (Exception ex)
+            {
+                statusLabel.Text = "Could not restore backup: " + ex.Message;
+            }
+        }
+
+        private void OpenGraphicsHelp()
+        {
+            try { Process.Start(new ProcessStartInfo("https://en.help.roblox.com/hc/en-us/articles/203314310-Graphics-Quality") { UseShellExecute = true }); }
+            catch (Exception ex) { statusLabel.Text = "Could not open Roblox graphics help: " + ex.Message; }
         }
     }
 }

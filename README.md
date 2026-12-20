@@ -1,17 +1,17 @@
 # Moonlight for Windows
 
-Version 1.1.0 adds a monochrome moon theme and a local graphics settings editor.
+Version 1.2.0 adds an animated moon splash screen and a simpler graphics page.
 
-Moonlight is an unofficial Windows launcher utility built with Windows Forms. It opens Roblox's official website for sign-in and experiences. Sign-in happens in the user's browser; Moonlight does not request or store Roblox passwords, cookies, or tokens.
+Moonlight is an unofficial Windows launcher utility built with Windows Forms. It opens Roblox's official website for account sign-in and experience pages. It does not read the installed Roblox client's cookies or session tokens and does not request or store passwords.
 
 ## Features
 
 - Accepts a Roblox place ID or a direct `roblox.com/games/...` link and opens the official experience page.
-- Opens `https://www.roblox.com/login` in the default browser for sign-in.
+- Opens `https://www.roblox.com/login` in the default browser for sign-in. OAuth account linking is not configured yet.
 - Saves favorites and recent experience IDs locally in `%LOCALAPPDATA%\MoonlightLauncher`.
-- Uses a black, gray, and white moon theme with animated stars and hover states, plus a **© 2026 Melandro** watermark.
-- Provides **Graphics & FastFlags** to view and edit only the local FastFlags on Roblox's published allowlist. The editor has no custom flag-name field and does not patch Roblox files, assets, or memory. Roblox may ignore settings or change its allowlist; see the [official FastFlag allowlist](https://devforum.roblox.com/t/allowlist-for-local-client-configuration-via-fast-flags/3966569/).
-- Makes a one-time copy of the current local settings before applying changes and provides **Restore backup**. Roblox must be closed to apply or restore settings. Changes take effect the next time the official desktop client starts.
+- Opens with an animated starfield and moon intro, then shows a black, gray, and white launcher UI with a **© 2026 Melandro** watermark.
+- The **Graphics** page has one simple low-texture toggle. **More settings** reveals the individual options, limited to Roblox's published local FastFlag allowlist. Roblox may ignore settings or change its allowlist; see the [official FastFlag allowlist](https://devforum.roblox.com/t/allowlist-for-local-client-configuration-via-fast-flags/3966569/).
+- Backs up existing local settings before applying changes and provides **Restore original**. Close Roblox before applying or restoring settings; restart it for changes to take effect.
 - Links to Roblox's [graphics quality guide](https://en.help.roblox.com/hc/en-us/articles/203314310-Graphics-Quality) for the in-experience graphics slider.
 - Logs startup exceptions locally to `%TEMP%\Moonlight-startup.log` and shows an error dialog.
 

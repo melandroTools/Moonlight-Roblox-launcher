@@ -21,8 +21,8 @@ using System.Web.Script.Serialization;
 [assembly: AssemblyCompany("Melandro")]
 [assembly: AssemblyProduct("Moonlight")]
 [assembly: AssemblyCopyright("Copyright © 2026 Melandro")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 namespace MoonlightLauncher
 {
@@ -45,6 +45,7 @@ namespace MoonlightLauncher
             {
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
+                using (MoonSplashForm splash = new MoonSplashForm()) splash.ShowDialog();
                 MoonForm form = new MoonForm();
                 Application.Run(form);
             }
@@ -76,6 +77,102 @@ namespace MoonlightLauncher
         {
             Id = id;
             Name = name;
+        }
+    }
+
+    internal sealed class MoonSplashForm : Form
+    {
+        private readonly Timer entrance;
+        private readonly Panel progressFill;
+        private readonly Panel progressTrack;
+        private int elapsed;
+
+        public MoonSplashForm()
+        {
+            Text = "Moonlight";
+            FormBorderStyle = FormBorderStyle.None;
+            StartPosition = FormStartPosition.CenterScreen;
+            ClientSize = new Size(560, 340);
+            BackColor = Theme.Background;
+            ShowInTaskbar = false;
+            Opacity = 0.0;
+
+            StarFieldPanel sky = new StarFieldPanel();
+            sky.Dock = DockStyle.Fill;
+            Controls.Add(sky);
+
+            Label moon = new Label();
+            moon.Text = "☾";
+            moon.Font = new Font("Segoe UI Symbol", 72F, FontStyle.Regular, GraphicsUnit.Point);
+            moon.ForeColor = Theme.Text;
+            moon.BackColor = Color.Transparent;
+            moon.TextAlign = ContentAlignment.MiddleCenter;
+            moon.Location = new Point(225, 28);
+            moon.Size = new Size(110, 105);
+            sky.Controls.Add(moon);
+
+            Label title = new Label();
+            title.Text = "MOONLIGHT";
+            title.Font = new Font("Segoe UI", 19F, FontStyle.Bold, GraphicsUnit.Point);
+            title.ForeColor = Theme.Text;
+            title.BackColor = Color.Transparent;
+            title.TextAlign = ContentAlignment.MiddleCenter;
+            title.Location = new Point(80, 145);
+            title.Size = new Size(400, 36);
+            sky.Controls.Add(title);
+
+            Label intro = new Label();
+            intro.Text = "Your next Roblox session starts here.";
+            intro.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point);
+            intro.ForeColor = Theme.Muted;
+            intro.BackColor = Color.Transparent;
+            intro.TextAlign = ContentAlignment.MiddleCenter;
+            intro.Location = new Point(80, 186);
+            intro.Size = new Size(400, 26);
+            sky.Controls.Add(intro);
+
+            progressTrack = new Panel();
+            progressTrack.BackColor = Theme.CardAlt;
+            progressTrack.Location = new Point(192, 244);
+            progressTrack.Size = new Size(176, 3);
+            sky.Controls.Add(progressTrack);
+
+            progressFill = new Panel();
+            progressFill.BackColor = Theme.Text;
+            progressFill.Location = new Point(0, 0);
+            progressFill.Size = new Size(1, 3);
+            progressTrack.Controls.Add(progressFill);
+
+            Label mark = new Label();
+            mark.Text = "© 2026 MELANDRO";
+            mark.Font = new Font("Segoe UI", 7F, FontStyle.Bold, GraphicsUnit.Point);
+            mark.ForeColor = Theme.Soft;
+            mark.BackColor = Color.Transparent;
+            mark.TextAlign = ContentAlignment.MiddleCenter;
+            mark.Location = new Point(170, 285);
+            mark.Size = new Size(220, 20);
+            sky.Controls.Add(mark);
+
+            entrance = new Timer();
+            entrance.Interval = 30;
+            entrance.Tick += delegate
+            {
+                elapsed += entrance.Interval;
+                if (Opacity < 0.98) Opacity = Math.Min(1.0, Opacity + 0.12);
+                progressFill.Width = Math.Max(1, (int)(progressTrack.Width * Math.Min(1.0, elapsed / 1050.0)));
+                if (elapsed >= 1250)
+                {
+                    entrance.Stop();
+                    Close();
+                }
+            };
+            Shown += delegate { entrance.Start(); };
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) entrance.Dispose();
+            base.Dispose(disposing);
         }
     }
 
@@ -148,8 +245,8 @@ namespace MoonlightLauncher
             Text = "Moonlight";
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.None;
-            MinimumSize = new Size(930, 740);
-            Size = new Size(1160, 820);
+            MinimumSize = new Size(900, 700);
+            Size = new Size(1040, 760);
             BackColor = Theme.Background;
             ForeColor = Theme.Text;
             Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
@@ -255,7 +352,7 @@ namespace MoonlightLauncher
             brand.MouseDown += DragWindow;
             bar.Controls.Add(brand);
 
-            Label sub = MakeLabel("UNOFFICIAL ROBLOX LAUNCHER", 7.5F, FontStyle.Bold, Theme.Soft);
+            Label sub = MakeLabel("LAUNCH · TUNE · PLAY", 7.5F, FontStyle.Bold, Theme.Soft);
             sub.Location = new Point(81, 39);
             sub.Size = new Size(220, 17);
             sub.MouseDown += DragWindow;
@@ -314,19 +411,14 @@ namespace MoonlightLauncher
             intro.Dock = DockStyle.Fill;
             intro.BackColor = Color.Transparent;
 
-            Label eyebrow = MakeLabel("✦   YOUR QUIETER WAY INTO ROBLOX", 8F, FontStyle.Bold, Theme.Accent);
-            eyebrow.Location = new Point(1, 2);
-            eyebrow.Size = new Size(420, 20);
-            intro.Controls.Add(eyebrow);
-
-            Label title = MakeLabel("Pick up where the moon takes you.", 26F, FontStyle.Bold, Theme.Text);
-            title.Location = new Point(-2, 24);
+            Label title = MakeLabel("Ready when you are.", 26F, FontStyle.Bold, Theme.Text);
+            title.Location = new Point(-2, 12);
             title.Size = new Size(730, 45);
             title.Font = new Font("Segoe UI", 25F, FontStyle.Bold, GraphicsUnit.Point);
             intro.Controls.Add(title);
 
-            Label desc = MakeLabel("Paste an experience link or place ID. Moonlight opens Roblox's official page; sign-in and play stay with Roblox.", 9.2F, FontStyle.Regular, Theme.Muted);
-            desc.Location = new Point(1, 77);
+            Label desc = MakeLabel("Paste a Roblox experience link or place ID to launch.", 9.2F, FontStyle.Regular, Theme.Muted);
+            desc.Location = new Point(1, 64);
             desc.Size = new Size(870, 34);
             intro.Controls.Add(desc);
             return intro;
@@ -1021,6 +1113,93 @@ namespace MoonlightLauncher
         }
     }
 
+    internal sealed class MoonToggle : Control
+    {
+        private readonly Timer animation;
+        private bool checkedValue;
+        private float position;
+
+        public event EventHandler CheckedChanged;
+
+        public MoonToggle()
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
+            Cursor = Cursors.Hand;
+            TabStop = true;
+            AccessibleRole = AccessibleRole.CheckButton;
+            animation = new Timer();
+            animation.Interval = 15;
+            animation.Tick += delegate
+            {
+                float target = checkedValue ? 1F : 0F;
+                position += (target - position) * 0.35F;
+                if (Math.Abs(target - position) < 0.015F) { position = target; animation.Stop(); }
+                Invalidate();
+            };
+        }
+
+        public bool Checked
+        {
+            get { return checkedValue; }
+            set
+            {
+                if (checkedValue == value) return;
+                checkedValue = value;
+                animation.Start();
+                EventHandler handler = CheckedChanged;
+                if (handler != null) handler(this, EventArgs.Empty);
+            }
+        }
+
+        protected override void OnClick(EventArgs e)
+        {
+            base.OnClick(e);
+            Checked = !Checked;
+        }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Space)
+            {
+                Checked = !Checked;
+                e.Handled = true;
+            }
+            base.OnKeyDown(e);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            Rectangle track = new Rectangle(1, 4, Math.Max(50, Width - 3), Math.Max(23, Height - 9));
+            Color off = Color.FromArgb(66, 66, 70);
+            Color on = Color.FromArgb(235, 235, 238);
+            Color trackColor = Blend(off, on, position);
+            using (SolidBrush brush = new SolidBrush(trackColor))
+            using (GraphicsPath path = MoonForm.RoundedRectangle(track, track.Height / 2)) g.FillPath(brush, path);
+            int diameter = Math.Max(17, track.Height - 6);
+            int left = track.Left + 3 + (int)((track.Width - diameter - 6) * position);
+            Rectangle knob = new Rectangle(left, track.Top + 3, diameter, diameter);
+            using (SolidBrush brush = new SolidBrush(checkedValue ? Theme.Background : Theme.Text)) g.FillEllipse(brush, knob);
+            if (Focused && ShowFocusCues)
+            {
+                Rectangle focus = Rectangle.Inflate(track, -2, -2);
+                ControlPaint.DrawFocusRectangle(g, focus);
+            }
+        }
+
+        private static Color Blend(Color a, Color b, float amount)
+        {
+            return Color.FromArgb((int)(a.R + (b.R - a.R) * amount), (int)(a.G + (b.G - a.G) * amount), (int)(a.B + (b.B - a.B) * amount));
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) animation.Dispose();
+            base.Dispose(disposing);
+        }
+    }
+
     internal sealed class MoonLogo : Control
     {
         public MoonLogo()
@@ -1266,9 +1445,13 @@ namespace MoonlightLauncher
         private readonly Dictionary<string, FlagEditorRow> editors = new Dictionary<string, FlagEditorRow>();
         private readonly ToolTip toolTip = new ToolTip();
         private FlowLayoutPanel flagList;
+        private Panel simplePanel;
         private Label clientPathLabel;
         private Label statusLabel;
         private Button applyButton;
+        private Button advancedButton;
+        private MoonToggle lowTextureToggle;
+        private bool advancedMode;
         private string clientVersionDirectory;
         private string configFilePath;
 
@@ -1277,8 +1460,8 @@ namespace MoonlightLauncher
             Text = "Moonlight — Graphics & FastFlags";
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.Sizable;
-            MinimumSize = new Size(820, 680);
-            Size = new Size(980, 790);
+            MinimumSize = new Size(620, 500);
+            Size = new Size(700, 560);
             BackColor = Theme.Background;
             ForeColor = Theme.Text;
             Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
@@ -1308,20 +1491,53 @@ namespace MoonlightLauncher
             eyebrow.Size = new Size(360, 18);
             intro.Controls.Add(eyebrow);
 
-            Label title = MakeGraphicsLabel("Graphics and client settings", 20F, FontStyle.Bold, Theme.Text);
+            Label title = MakeGraphicsLabel("Graphics", 20F, FontStyle.Bold, Theme.Text);
             title.Location = new Point(0, 20);
-            title.Size = new Size(560, 32);
+            title.Size = new Size(400, 32);
             intro.Controls.Add(title);
 
-            Label blurb = MakeGraphicsLabel("Only Roblox's published local FastFlag allowlist is editable. Choose “Unchanged” or leave numbers blank to keep current values.", 8F, FontStyle.Regular, Theme.Muted);
+            Label blurb = MakeGraphicsLabel("Simple controls for Roblox's supported local settings.", 8F, FontStyle.Regular, Theme.Muted);
             blurb.Location = new Point(1, 57);
-            blurb.Size = new Size(820, 22);
+            blurb.Size = new Size(620, 22);
             intro.Controls.Add(blurb);
 
             clientPathLabel = MakeGraphicsLabel("Looking for the official Roblox desktop client…", 7.5F, FontStyle.Regular, Theme.Soft);
             clientPathLabel.Location = new Point(1, 80);
-            clientPathLabel.Size = new Size(820, 18);
+            clientPathLabel.Size = new Size(620, 18);
             intro.Controls.Add(clientPathLabel);
+
+            simplePanel = new Panel();
+            simplePanel.Dock = DockStyle.Fill;
+            simplePanel.BackColor = Theme.Card;
+            simplePanel.Padding = new Padding(18);
+            simplePanel.Paint += delegate(object sender, PaintEventArgs e)
+            {
+                using (Pen pen = new Pen(Theme.Border))
+                using (GraphicsPath path = MoonForm.RoundedRectangle(new Rectangle(0, 0, Math.Max(1, simplePanel.Width - 1), Math.Max(1, simplePanel.Height - 1)), 14))
+                    e.Graphics.DrawPath(pen, path);
+            };
+
+            Label presetTitle = MakeGraphicsLabel("Low texture mode", 13F, FontStyle.Bold, Theme.Text);
+            presetTitle.Location = new Point(18, 18);
+            presetTitle.Size = new Size(390, 25);
+            simplePanel.Controls.Add(presetTitle);
+
+            Label presetDescription = MakeGraphicsLabel("Uses a Roblox-allowlisted setting to reduce texture detail. This may help older PCs; the game may ignore it.", 8.5F, FontStyle.Regular, Theme.Muted);
+            presetDescription.Location = new Point(19, 52);
+            presetDescription.Size = new Size(490, 42);
+            simplePanel.Controls.Add(presetDescription);
+
+            lowTextureToggle = new MoonToggle();
+            lowTextureToggle.Location = new Point(19, 104);
+            lowTextureToggle.Size = new Size(56, 32);
+            lowTextureToggle.AccessibleName = "Low texture mode";
+            simplePanel.Controls.Add(lowTextureToggle);
+
+            Label toggleState = MakeGraphicsLabel("Turn on", 8.5F, FontStyle.Bold, Theme.Text);
+            toggleState.Location = new Point(85, 110);
+            toggleState.Size = new Size(100, 20);
+            simplePanel.Controls.Add(toggleState);
+            lowTextureToggle.CheckedChanged += delegate { toggleState.Text = lowTextureToggle.Checked ? "On" : "Off"; };
 
             flagList = new FlowLayoutPanel();
             flagList.Dock = DockStyle.Fill;
@@ -1352,44 +1568,71 @@ namespace MoonlightLauncher
             footer.BackColor = Color.Transparent;
             statusLabel = MakeGraphicsLabel("Settings have not been changed.", 8F, FontStyle.Regular, Theme.Muted);
             statusLabel.Location = new Point(0, 0);
-            statusLabel.Size = new Size(850, 22);
+            statusLabel.Size = new Size(620, 22);
             footer.Controls.Add(statusLabel);
 
             FlowLayoutPanel actions = new FlowLayoutPanel();
             actions.Location = new Point(0, 26);
-            actions.Size = new Size(870, 42);
+            actions.Size = new Size(620, 42);
             actions.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             actions.BackColor = Color.Transparent;
             actions.WrapContents = false;
 
-            applyButton = new MoonButton("Apply selected settings", ButtonKind.Primary);
+            applyButton = new MoonButton("Apply", ButtonKind.Primary);
             applyButton.Font = new Font("Segoe UI", 8F, FontStyle.Bold, GraphicsUnit.Point);
-            applyButton.Size = new Size(185, 38);
+            applyButton.Size = new Size(112, 38);
             applyButton.Click += delegate { ApplySettings(); };
             actions.Controls.Add(applyButton);
 
-            Button restore = new MoonButton("Restore backup", ButtonKind.Secondary);
+            Button restore = new MoonButton("Restore original", ButtonKind.Secondary);
             restore.Font = new Font("Segoe UI", 8F, FontStyle.Bold, GraphicsUnit.Point);
-            restore.Size = new Size(142, 38);
+            restore.Size = new Size(132, 38);
             restore.Click += delegate { RestoreBackup(); };
             actions.Controls.Add(restore);
 
-            Button help = new MoonButton("Roblox graphics help", ButtonKind.Secondary);
+            advancedButton = new MoonButton("More settings", ButtonKind.Quiet);
+            advancedButton.Font = new Font("Segoe UI", 8F, FontStyle.Bold, GraphicsUnit.Point);
+            advancedButton.Size = new Size(132, 38);
+            advancedButton.Click += delegate { ToggleAdvancedView(); };
+            actions.Controls.Add(advancedButton);
+
+            Button help = new MoonButton("Graphics help", ButtonKind.Secondary);
             help.Font = new Font("Segoe UI", 8F, FontStyle.Bold, GraphicsUnit.Point);
-            help.Size = new Size(158, 38);
+            help.Size = new Size(120, 38);
             help.Click += delegate { OpenGraphicsHelp(); };
             actions.Controls.Add(help);
             footer.Controls.Add(actions);
 
-            Label note = MakeGraphicsLabel("Close Roblox before applying. Changes take effect the next time the official Roblox client starts. Roblox may ignore a flag or change its allowlist.", 7.2F, FontStyle.Regular, Theme.Soft);
+            Label note = MakeGraphicsLabel("Close Roblox first. Restart it after applying settings. Restore original returns to your saved settings.", 7.2F, FontStyle.Regular, Theme.Soft);
             note.Location = new Point(0, 76);
-            note.Size = new Size(870, 35);
+            note.Size = new Size(620, 35);
             footer.Controls.Add(note);
 
             layout.Controls.Add(intro, 0, 0);
+            layout.Controls.Add(simplePanel, 0, 1);
             layout.Controls.Add(flagList, 0, 1);
+            flagList.Visible = false;
             layout.Controls.Add(footer, 0, 2);
             Controls.Add(layout);
+        }
+
+        private void ToggleAdvancedView()
+        {
+            advancedMode = !advancedMode;
+            simplePanel.Visible = !advancedMode;
+            flagList.Visible = advancedMode;
+            advancedButton.Text = advancedMode ? "Simple view" : "More settings";
+            applyButton.Text = advancedMode ? "Apply selected" : "Apply";
+            if (advancedMode)
+            {
+                MinimumSize = new Size(820, 680);
+                Size = new Size(980, 790);
+            }
+            else
+            {
+                MinimumSize = new Size(620, 500);
+                Size = new Size(700, 560);
+            }
         }
 
         private FlagEditorRow CreateEditorRow(FlagDefinition definition)
@@ -1519,6 +1762,7 @@ namespace MoonlightLauncher
 
         private void LoadCurrentSettings()
         {
+            if (lowTextureToggle != null) lowTextureToggle.Checked = false;
             foreach (FlagEditorRow row in editors.Values)
             {
                 if (row.Definition.IsBoolean) row.BooleanValue.SelectedIndex = 0;
@@ -1540,6 +1784,11 @@ namespace MoonlightLauncher
                     }
                     else pair.Value.IntegerValue.Text = Convert.ToString(value, CultureInfo.InvariantCulture);
                 }
+                object enabledValue;
+                object qualityValue;
+                bool enabled = settings.TryGetValue("DFFlagTextureQualityOverrideEnabled", out enabledValue) && Convert.ToString(enabledValue, CultureInfo.InvariantCulture).Equals("true", StringComparison.OrdinalIgnoreCase);
+                bool lowQuality = settings.TryGetValue("DFIntTextureQualityOverride", out qualityValue) && Convert.ToString(qualityValue, CultureInfo.InvariantCulture) == "1";
+                if (lowTextureToggle != null) lowTextureToggle.Checked = enabled && lowQuality;
             }
             catch (Exception ex)
             {
@@ -1560,7 +1809,7 @@ namespace MoonlightLauncher
         {
             if (String.IsNullOrEmpty(configFilePath))
             {
-                statusLabel.Text = "Install Roblox from roblox.com, then reopen Graphics & Flags.";
+                statusLabel.Text = "Install Roblox from roblox.com, then reopen Graphics.";
                 return;
             }
             if (Process.GetProcessesByName("RobloxPlayerBeta").Length > 0)
@@ -1570,22 +1819,35 @@ namespace MoonlightLauncher
             }
 
             Dictionary<string, string> changes = new Dictionary<string, string>();
-            foreach (FlagEditorRow row in editors.Values)
+            if (!advancedMode)
             {
-                if (row.Definition.IsBoolean)
+                if (!lowTextureToggle.Checked)
                 {
-                    if (row.BooleanValue.SelectedIndex == 1) changes[row.Definition.Key] = "True";
-                    else if (row.BooleanValue.SelectedIndex == 2) changes[row.Definition.Key] = "False";
+                    RestoreBackup();
+                    return;
                 }
-                else if (row.IntegerValue.Text.Trim().Length > 0)
+                changes["DFFlagTextureQualityOverrideEnabled"] = "True";
+                changes["DFIntTextureQualityOverride"] = "1";
+            }
+            else
+            {
+                foreach (FlagEditorRow row in editors.Values)
                 {
-                    int parsed;
-                    if (!Int32.TryParse(row.IntegerValue.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out parsed))
+                    if (row.Definition.IsBoolean)
                     {
-                        statusLabel.Text = "Enter a valid 32-bit integer for " + row.Definition.Key + ".";
-                        return;
+                        if (row.BooleanValue.SelectedIndex == 1) changes[row.Definition.Key] = "True";
+                        else if (row.BooleanValue.SelectedIndex == 2) changes[row.Definition.Key] = "False";
                     }
-                    changes[row.Definition.Key] = parsed.ToString(CultureInfo.InvariantCulture);
+                    else if (row.IntegerValue.Text.Trim().Length > 0)
+                    {
+                        int parsed;
+                        if (!Int32.TryParse(row.IntegerValue.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out parsed))
+                        {
+                            statusLabel.Text = "Enter a valid 32-bit integer for " + row.Definition.Key + ".";
+                            return;
+                        }
+                        changes[row.Definition.Key] = parsed.ToString(CultureInfo.InvariantCulture);
+                    }
                 }
             }
             if (changes.Count == 0)
@@ -1607,7 +1869,7 @@ namespace MoonlightLauncher
                 if (File.Exists(configFilePath)) File.Replace(temporary, configFilePath, null);
                 else File.Move(temporary, configFilePath);
                 statusLabel.ForeColor = Theme.Muted;
-                statusLabel.Text = "Applied " + changes.Count + " allowlisted setting(s). Restart Roblox for them to take effect.";
+                statusLabel.Text = advancedMode ? "Applied " + changes.Count + " allowlisted settings. Restart Roblox to use them." : "Low texture mode enabled. Restart Roblox to use it.";
             }
             catch (Exception ex)
             {

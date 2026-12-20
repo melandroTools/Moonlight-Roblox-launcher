@@ -21,8 +21,8 @@ using System.Web.Script.Serialization;
 [assembly: AssemblyCompany("Melandro")]
 [assembly: AssemblyProduct("Moonlight")]
 [assembly: AssemblyCopyright("Copyright © 2026 Melandro")]
-[assembly: AssemblyVersion("1.4.0.0")]
-[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.4.1.0")]
+[assembly: AssemblyFileVersion("1.4.1.0")]
 
 namespace MoonlightLauncher
 {
@@ -1525,7 +1525,7 @@ namespace MoonlightLauncher
 
         public FounderBadge()
         {
-            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
             BackColor = Color.Transparent;
             AccessibleRole = AccessibleRole.Grouping;
             AccessibleName = "Moonlight project owner: Melandro";

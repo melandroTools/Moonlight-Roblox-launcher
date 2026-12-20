@@ -18,8 +18,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Melandro")]
 [assembly: AssemblyProduct("Moonlight")]
 [assembly: AssemblyCopyright("Copyright © 2026 Melandro")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
 
 namespace MoonlightLauncher
 {
@@ -28,9 +28,39 @@ namespace MoonlightLauncher
         [STAThread]
         private static void Main()
         {
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new MoonForm());
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            Application.ThreadException += delegate(object sender, System.Threading.ThreadExceptionEventArgs args)
+            {
+                Diagnostics.Write("WinForms exception: " + args.Exception);
+                MessageBox.Show("Moonlight hit a startup error. Details were saved to the temporary log file.\r\n\r\n" + args.Exception.Message, "Moonlight", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            };
+            AppDomain.CurrentDomain.UnhandledException += delegate(object sender, UnhandledExceptionEventArgs args)
+            {
+                Diagnostics.Write("Unhandled exception: " + args.ExceptionObject);
+            };
+            try
+            {
+                Application.EnableVisualStyles();
+                Application.SetCompatibleTextRenderingDefault(false);
+                MoonForm form = new MoonForm();
+                Application.Run(form);
+            }
+            catch (Exception ex)
+            {
+                Diagnostics.Write("Main catch: " + ex);
+                MessageBox.Show("Moonlight could not start. Details were saved to the temporary log file.\r\n\r\n" + ex.Message, "Moonlight", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+    }
+
+    internal static class Diagnostics
+    {
+        private static readonly string LogPath = Path.Combine(Path.GetTempPath(), "Moonlight-startup.log");
+
+        public static void Write(string line)
+        {
+            try { File.AppendAllText(LogPath, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") + "  " + line + Environment.NewLine); }
+            catch { }
         }
     }
 
@@ -989,7 +1019,7 @@ namespace MoonlightLauncher
         public MoonLogo()
         {
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true);
-            BackColor = Color.Transparent;
+            BackColor = Color.FromArgb(13, 13, 20);
         }
 
         protected override void OnPaint(PaintEventArgs e)

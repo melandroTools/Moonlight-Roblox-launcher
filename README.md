@@ -1,5 +1,7 @@
 # Moonlight for Windows
 
+Version 1.0.1 fixes the startup crash in the previous Windows build.
+
 Moonlight is a native Windows launcher utility built from scratch using Windows Forms. It opens Roblox's official website in the user's default browser. The app does not modify, patch, or replace Roblox.
 
 ## Features
@@ -10,6 +12,7 @@ Moonlight is a native Windows launcher utility built from scratch using Windows 
 - Favorites and recent experience IDs are saved locally in `%LOCALAPPDATA%\MoonlightLauncher`.
 - Dark moon theme with an alternate light theme, animated stars, animated hover states, and a subtle **© 2026 Melandro** ownership watermark.
 - Windows file metadata identifies Melandro as the company and copyright holder.
+- Startup exceptions are logged locally to `%TEMP%\Moonlight-startup.log` and shown in an error dialog.
 
 ## Run
 

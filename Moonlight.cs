@@ -21,8 +21,8 @@ using System.Web.Script.Serialization;
 [assembly: AssemblyCompany("Melandro")]
 [assembly: AssemblyProduct("Moonlight")]
 [assembly: AssemblyCopyright("Copyright © 2026 Melandro")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
 
 namespace MoonlightLauncher
 {
@@ -92,7 +92,7 @@ namespace MoonlightLauncher
             Text = "Moonlight";
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(560, 340);
+            ClientSize = new Size(600, 360);
             BackColor = Theme.Background;
             ShowInTaskbar = false;
             Opacity = 0.0;
@@ -101,14 +101,9 @@ namespace MoonlightLauncher
             sky.Dock = DockStyle.Fill;
             Controls.Add(sky);
 
-            Label moon = new Label();
-            moon.Text = "☾";
-            moon.Font = new Font("Segoe UI Symbol", 72F, FontStyle.Regular, GraphicsUnit.Point);
-            moon.ForeColor = Theme.Text;
-            moon.BackColor = Color.Transparent;
-            moon.TextAlign = ContentAlignment.MiddleCenter;
-            moon.Location = new Point(225, 28);
-            moon.Size = new Size(110, 105);
+            MoonHeroArt moon = new MoonHeroArt();
+            moon.Location = new Point(225, 8);
+            moon.Size = new Size(150, 116);
             sky.Controls.Add(moon);
 
             Label title = new Label();
@@ -117,30 +112,30 @@ namespace MoonlightLauncher
             title.ForeColor = Theme.Text;
             title.BackColor = Color.Transparent;
             title.TextAlign = ContentAlignment.MiddleCenter;
-            title.Location = new Point(80, 145);
-            title.Size = new Size(400, 36);
+            title.Location = new Point(80, 140);
+            title.Size = new Size(440, 36);
             sky.Controls.Add(title);
 
             Label intro = new Label();
-            intro.Text = "Your next Roblox session starts here.";
+            intro.Text = "A little space for your next adventure.";
             intro.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point);
             intro.ForeColor = Theme.Muted;
             intro.BackColor = Color.Transparent;
             intro.TextAlign = ContentAlignment.MiddleCenter;
-            intro.Location = new Point(80, 186);
-            intro.Size = new Size(400, 26);
+            intro.Location = new Point(80, 181);
+            intro.Size = new Size(440, 26);
             sky.Controls.Add(intro);
 
             progressTrack = new Panel();
             progressTrack.BackColor = Theme.CardAlt;
-            progressTrack.Location = new Point(192, 244);
-            progressTrack.Size = new Size(176, 3);
+            progressTrack.Location = new Point(185, 246);
+            progressTrack.Size = new Size(230, 4);
             sky.Controls.Add(progressTrack);
 
             progressFill = new Panel();
             progressFill.BackColor = Theme.Text;
             progressFill.Location = new Point(0, 0);
-            progressFill.Size = new Size(1, 3);
+            progressFill.Size = new Size(1, 4);
             progressTrack.Controls.Add(progressFill);
 
             Label mark = new Label();
@@ -149,7 +144,7 @@ namespace MoonlightLauncher
             mark.ForeColor = Theme.Soft;
             mark.BackColor = Color.Transparent;
             mark.TextAlign = ContentAlignment.MiddleCenter;
-            mark.Location = new Point(170, 285);
+            mark.Location = new Point(190, 294);
             mark.Size = new Size(220, 20);
             sky.Controls.Add(mark);
 
@@ -159,8 +154,8 @@ namespace MoonlightLauncher
             {
                 elapsed += entrance.Interval;
                 if (Opacity < 0.98) Opacity = Math.Min(1.0, Opacity + 0.12);
-                progressFill.Width = Math.Max(1, (int)(progressTrack.Width * Math.Min(1.0, elapsed / 1050.0)));
-                if (elapsed >= 1250)
+                progressFill.Width = Math.Max(1, (int)(progressTrack.Width * Math.Min(1.0, elapsed / 650.0)));
+                if (elapsed >= 650)
                 {
                     entrance.Stop();
                     Close();
@@ -178,16 +173,18 @@ namespace MoonlightLauncher
 
     internal static class Theme
     {
-        public static Color Background { get { return Color.FromArgb(5, 5, 5); } }
-        public static Color Card { get { return Color.FromArgb(15, 15, 18); } }
-        public static Color CardAlt { get { return Color.FromArgb(23, 23, 23); } }
-        public static Color Text { get { return Color.FromArgb(247, 247, 249); } }
-        public static Color Muted { get { return Color.FromArgb(185, 185, 185); } }
-        public static Color Soft { get { return Color.FromArgb(133, 133, 133); } }
-        public static Color Accent { get { return Color.FromArgb(247, 247, 249); } }
-        public static Color AccentDeep { get { return Color.FromArgb(219, 219, 219); } }
-        public static Color Border { get { return Color.FromArgb(49, 49, 49); } }
-        public static Color Mint { get { return Color.FromArgb(224, 224, 224); } }
+        public static Color Background { get { return Color.FromArgb(5, 7, 11); } }
+        public static Color Card { get { return Color.FromArgb(12, 16, 23); } }
+        public static Color CardAlt { get { return Color.FromArgb(20, 27, 38); } }
+        public static Color Text { get { return Color.FromArgb(246, 248, 252); } }
+        public static Color Muted { get { return Color.FromArgb(176, 187, 203); } }
+        public static Color Soft { get { return Color.FromArgb(126, 142, 162); } }
+        public static Color Accent { get { return Color.FromArgb(236, 244, 253); } }
+        public static Color AccentDeep { get { return Color.FromArgb(190, 213, 241); } }
+        public static Color Border { get { return Color.FromArgb(39, 51, 68); } }
+        public static Color MoonBlue { get { return Color.FromArgb(120, 170, 224); } }
+        public static Color Mint { get { return Color.FromArgb(210, 229, 248); } }
+        public static Color Input { get { return Color.FromArgb(7, 10, 16); } }
     }
 
     internal sealed class MoonForm : Form
@@ -219,6 +216,7 @@ namespace MoonlightLauncher
         private Panel titleBar;
         private Panel launchCard;
         private Panel libraryCard;
+        private Panel experienceFrame;
         private TextBox experienceBox;
         private Label statusLabel;
         private Label themeButton;
@@ -282,7 +280,7 @@ namespace MoonlightLauncher
             TableLayoutPanel page = new TableLayoutPanel();
             page.Dock = DockStyle.Fill;
             page.BackColor = Color.Transparent;
-            page.Padding = new Padding(28, 18, 28, 18);
+            page.Padding = new Padding(26, 83, 26, 15);
             page.ColumnCount = 1;
             page.RowCount = 3;
             page.RowStyles.Add(new RowStyle(SizeType.Absolute, 126F));
@@ -332,8 +330,8 @@ namespace MoonlightLauncher
         {
             Panel bar = new Panel();
             bar.Dock = DockStyle.Top;
-            bar.Height = 72;
-            bar.BackColor = Color.FromArgb(13, 13, 13);
+            bar.Height = 68;
+            bar.BackColor = Color.FromArgb(9, 12, 17);
             bar.Paint += delegate(object sender, PaintEventArgs e)
             {
                 using (Pen pen = new Pen(Theme.Border)) e.Graphics.DrawLine(pen, 0, bar.Height - 1, bar.Width, bar.Height - 1);
@@ -352,7 +350,7 @@ namespace MoonlightLauncher
             brand.MouseDown += DragWindow;
             bar.Controls.Add(brand);
 
-            Label sub = MakeLabel("LAUNCH · TUNE · PLAY", 7.5F, FontStyle.Bold, Theme.Soft);
+            Label sub = MakeLabel("Launch · tune · play", 8F, FontStyle.Regular, Theme.Soft);
             sub.Location = new Point(81, 39);
             sub.Size = new Size(220, 17);
             sub.MouseDown += DragWindow;
@@ -411,58 +409,84 @@ namespace MoonlightLauncher
             intro.Dock = DockStyle.Fill;
             intro.BackColor = Color.Transparent;
 
-            Label title = MakeLabel("Ready when you are.", 26F, FontStyle.Bold, Theme.Text);
-            title.Location = new Point(-2, 12);
-            title.Size = new Size(730, 45);
-            title.Font = new Font("Segoe UI", 25F, FontStyle.Bold, GraphicsUnit.Point);
+            Label title = MakeLabel("Find your next world.", 29F, FontStyle.Bold, Theme.Text);
+            title.Location = new Point(-2, 8);
+            title.Size = new Size(650, 51);
+            title.Font = new Font("Segoe UI", 29F, FontStyle.Bold, GraphicsUnit.Point);
             intro.Controls.Add(title);
 
-            Label desc = MakeLabel("Paste a Roblox experience link or place ID to launch.", 9.2F, FontStyle.Regular, Theme.Muted);
-            desc.Location = new Point(1, 64);
-            desc.Size = new Size(870, 34);
+            Label desc = MakeLabel("A faster path from place link to play.", 10F, FontStyle.Regular, Theme.Muted);
+            desc.Location = new Point(1, 65);
+            desc.Size = new Size(650, 28);
             intro.Controls.Add(desc);
+
+            MoonHeroArt artwork = new MoonHeroArt();
+            artwork.Size = new Size(150, 116);
+            artwork.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            artwork.Location = new Point(Math.Max(0, intro.ClientSize.Width - artwork.Width - 5), 0);
+            intro.Controls.Add(artwork);
+            intro.Resize += delegate { artwork.Left = Math.Max(0, intro.ClientSize.Width - artwork.Width - 5); };
             return intro;
         }
 
         private void BuildLaunchCard()
         {
-            Label kicker = MakeLabel("QUICK LAUNCH", 8F, FontStyle.Bold, Theme.Accent);
+            Label kicker = MakeLabel("Quick launch", 8.5F, FontStyle.Bold, Theme.AccentDeep);
             kicker.Location = new Point(22, 18);
             kicker.Size = new Size(220, 17);
             launchCard.Controls.Add(kicker);
 
-            Label heading = MakeLabel("Join a game", 19F, FontStyle.Bold, Theme.Text);
+            Label heading = MakeLabel("Launch an experience", 20F, FontStyle.Bold, Theme.Text);
             heading.Location = new Point(22, 38);
-            heading.Size = new Size(260, 32);
+            heading.Size = new Size(380, 32);
             launchCard.Controls.Add(heading);
 
-            Label help = MakeLabel("Enter a place ID or a direct roblox.com/games link.", 8.5F, FontStyle.Regular, Theme.Muted);
+            Label help = MakeLabel("Use a place ID or a link from roblox.com/games.", 9F, FontStyle.Regular, Theme.Muted);
             help.Location = new Point(23, 75);
             help.Size = new Size(520, 25);
             launchCard.Controls.Add(help);
 
-            Label inputLabel = MakeLabel("EXPERIENCE LINK OR PLACE ID", 7.5F, FontStyle.Bold, Theme.Muted);
+            Label inputLabel = MakeLabel("Experience link or place ID", 8.5F, FontStyle.Bold, Theme.Muted);
             inputLabel.Location = new Point(23, 119);
             inputLabel.Size = new Size(290, 18);
             launchCard.Controls.Add(inputLabel);
 
+            experienceFrame = new Panel();
+            experienceFrame.Location = new Point(22, 142);
+            experienceFrame.Size = new Size(420, 42);
+            experienceFrame.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            experienceFrame.BackColor = Theme.Input;
+            experienceFrame.Paint += delegate(object sender, PaintEventArgs e)
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                Color border = experienceBox != null && experienceBox.Focused ? Theme.MoonBlue : Theme.Border;
+                using (Pen pen = new Pen(border, experienceBox != null && experienceBox.Focused ? 1.6F : 1F))
+                using (GraphicsPath path = RoundedRectangle(new Rectangle(0, 0, Math.Max(1, experienceFrame.Width - 1), Math.Max(1, experienceFrame.Height - 1)), 10))
+                    e.Graphics.DrawPath(pen, path);
+            };
+
             experienceBox = new TextBox();
-            experienceBox.Location = new Point(22, 141);
-            experienceBox.Size = new Size(420, 39);
+            experienceBox.Location = new Point(14, 10);
+            experienceBox.Size = new Size(390, 23);
             experienceBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            experienceBox.BackColor = Color.FromArgb(10, 10, 10);
+            experienceBox.BackColor = Theme.Input;
             experienceBox.ForeColor = Theme.Text;
-            experienceBox.BorderStyle = BorderStyle.FixedSingle;
-            experienceBox.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
+            experienceBox.BorderStyle = BorderStyle.None;
+            experienceBox.AccessibleName = "Experience link or place ID";
+            experienceBox.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular, GraphicsUnit.Point);
             experienceBox.TextChanged += ExperienceTextChanged;
-            launchCard.Controls.Add(experienceBox);
+            experienceBox.GotFocus += delegate { experienceFrame.Invalidate(); };
+            experienceBox.LostFocus += delegate { experienceFrame.Invalidate(); };
+            experienceFrame.Controls.Add(experienceBox);
+            experienceFrame.Resize += delegate { experienceBox.Width = Math.Max(120, experienceFrame.ClientSize.Width - 28); };
+            launchCard.Controls.Add(experienceFrame);
 
             Label privacy = MakeLabel("No Roblox password, cookie, or token is requested or stored by Moonlight.", 7.4F, FontStyle.Regular, Theme.Soft);
-            privacy.Location = new Point(23, 185);
-            privacy.Size = new Size(550, 26);
+            privacy.Location = new Point(23, 188);
+            privacy.Size = new Size(550, 24);
             launchCard.Controls.Add(privacy);
 
-            launchButton = CreateButton("Open on Roblox     ↗", ButtonKind.Primary);
+            launchButton = CreateButton("Open on Roblox   ↗", ButtonKind.Primary);
             launchButton.Location = new Point(22, 220);
             launchButton.Size = new Size(190, 42);
             launchButton.Enabled = false;
@@ -476,7 +500,7 @@ namespace MoonlightLauncher
             copyButton.Click += delegate { if (validPlaceId.Length > 0) CopyExperienceLink(validPlaceId); };
             launchCard.Controls.Add(copyButton);
 
-            graphicsButton = CreateButton("Graphics & FastFlags", ButtonKind.Secondary);
+            graphicsButton = CreateButton("Graphics settings", ButtonKind.Secondary);
             graphicsButton.Location = new Point(376, 220);
             graphicsButton.Size = new Size(150, 42);
             graphicsButton.Click += delegate
@@ -497,7 +521,7 @@ namespace MoonlightLauncher
             divider.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             launchCard.Controls.Add(divider);
 
-            Label saveHeading = MakeLabel("Keep a shortcut", 10F, FontStyle.Bold, Theme.Text);
+            Label saveHeading = MakeLabel("Keep a shortcut", 11F, FontStyle.Bold, Theme.Text);
             saveHeading.Location = new Point(23, 334);
             saveHeading.Size = new Size(240, 21);
             launchCard.Controls.Add(saveHeading);
@@ -524,16 +548,52 @@ namespace MoonlightLauncher
             int inner = Math.Max(220, width - 46);
             foreach (Control control in launchCard.Controls)
             {
-                if (control == experienceBox) control.Width = inner;
+                if (control == experienceFrame) control.Width = inner;
                 else if (control.Text.StartsWith("No Roblox password")) control.Width = inner;
                 else if (control == statusLabel) control.Width = inner;
                 else if (control is Panel && control.Height == 1) control.Width = inner;
+            }
+
+            if (width < 540)
+            {
+                int half = Math.Max(100, (inner - 8) / 2);
+                launchButton.Location = new Point(22, 220);
+                launchButton.Size = new Size(inner, 40);
+                copyButton.Location = new Point(22, 269);
+                copyButton.Size = new Size(half, 38);
+                graphicsButton.Location = new Point(30 + half, 269);
+                graphicsButton.Size = new Size(half, 38);
+                statusLabel.Location = new Point(23, 316);
+                foreach (Control control in launchCard.Controls) if (control is Panel && control.Height == 1) control.Top = 359;
+                foreach (Control control in launchCard.Controls)
+                {
+                    if (control.Text == "Keep a shortcut") control.Top = 374;
+                    else if (control.Text.StartsWith("Favorites and recent")) control.Top = 399;
+                    else if (control == saveButton) control.Top = 429;
+                }
+            }
+            else
+            {
+                launchButton.Location = new Point(22, 220);
+                launchButton.Size = new Size(190, 42);
+                copyButton.Location = new Point(221, 220);
+                copyButton.Size = new Size(146, 42);
+                graphicsButton.Location = new Point(376, 220);
+                graphicsButton.Size = new Size(150, 42);
+                statusLabel.Location = new Point(23, 271);
+                foreach (Control control in launchCard.Controls) if (control is Panel && control.Height == 1) control.Top = 318;
+                foreach (Control control in launchCard.Controls)
+                {
+                    if (control.Text == "Keep a shortcut") control.Top = 334;
+                    else if (control.Text.StartsWith("Favorites and recent")) control.Top = 359;
+                    else if (control == saveButton) control.Top = 391;
+                }
             }
         }
 
         private void BuildLibraryCard()
         {
-            Label kicker = MakeLabel("YOUR DEVICE", 8F, FontStyle.Bold, Theme.Accent);
+            Label kicker = MakeLabel("On this device", 8.5F, FontStyle.Bold, Theme.AccentDeep);
             kicker.Location = new Point(20, 18);
             kicker.Size = new Size(200, 17);
             libraryCard.Controls.Add(kicker);
@@ -550,7 +610,7 @@ namespace MoonlightLauncher
             favoriteCount.Size = new Size(28, 25);
             libraryCard.Controls.Add(favoriteCount);
 
-            Label favHeading = MakeLabel("FAVORITES", 7.5F, FontStyle.Bold, Theme.Muted);
+            Label favHeading = MakeLabel("Favorites", 8F, FontStyle.Bold, Theme.Muted);
             favHeading.Location = new Point(21, 82);
             favHeading.Size = new Size(160, 17);
             libraryCard.Controls.Add(favHeading);
@@ -568,7 +628,7 @@ namespace MoonlightLauncher
             divider.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             libraryCard.Controls.Add(divider);
 
-            Label recentHeading = MakeLabel("RECENTLY OPENED", 7.5F, FontStyle.Bold, Theme.Muted);
+            Label recentHeading = MakeLabel("Recently opened", 8F, FontStyle.Bold, Theme.Muted);
             recentHeading.Location = new Point(21, 258);
             recentHeading.Size = new Size(175, 17);
             libraryCard.Controls.Add(recentHeading);
@@ -611,7 +671,7 @@ namespace MoonlightLauncher
         {
             if (libraryCard == null) return;
             int width = Math.Max(220, libraryCard.ClientSize.Width - 40);
-            if (favoriteCount != null) favoriteCount.Left = width - 3;
+            if (favoriteCount != null) favoriteCount.Left = width - 8;
             foreach (Control control in libraryCard.Controls)
             {
                 if (control == favoritesList) control.Width = width;
@@ -628,7 +688,7 @@ namespace MoonlightLauncher
             Panel note = new Panel();
             note.Dock = DockStyle.Fill;
             note.BackColor = Color.Transparent;
-            Label noteText = MakeLabel("i   Sign in only at roblox.com. Moonlight never handles your password, cookies, or tokens. Roblox manages sign-in and gameplay.", 7.5F, FontStyle.Regular, Theme.Muted);
+            Label noteText = MakeLabel("Sign in at roblox.com. Moonlight does not read your password, cookies, or tokens.", 7.8F, FontStyle.Regular, Theme.Muted);
             noteText.Dock = DockStyle.Fill;
             noteText.Padding = new Padding(0, 0, 150, 0);
             noteText.TextAlign = ContentAlignment.MiddleLeft;
@@ -648,11 +708,13 @@ namespace MoonlightLauncher
         {
             Panel panel = (Panel)sender;
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            using (Pen pen = new Pen(Theme.Border))
+                using (Pen pen = new Pen(Theme.Border))
             using (GraphicsPath path = RoundedRectangle(new Rectangle(0, 0, Math.Max(1, panel.Width - 1), Math.Max(1, panel.Height - 1)), 17))
             {
                 e.Graphics.DrawPath(pen, path);
             }
+                using (LinearGradientBrush highlight = new LinearGradientBrush(new Rectangle(20, 1, Math.Max(1, panel.Width - 40), 2), Color.FromArgb(90, Theme.AccentDeep), Color.FromArgb(0, Theme.AccentDeep), 0F))
+                    e.Graphics.FillRectangle(highlight, 20, 1, Math.Max(1, panel.Width - 40), 2);
         }
 
         internal static GraphicsPath RoundedRectangle(Rectangle bounds, int radius)
@@ -868,33 +930,65 @@ namespace MoonlightLauncher
             using (Form prompt = new Form())
             using (TextBox box = new TextBox())
             using (Label label = new Label())
-            using (Button save = new Button())
-            using (Button cancel = new Button())
+            using (Panel titleBar = new Panel())
+            using (MoonLogo logo = new MoonLogo())
+            using (Label title = new Label())
+            using (Button save = new MoonButton("Save favorite", ButtonKind.Primary))
+            using (Button cancel = new MoonButton("Cancel", ButtonKind.Secondary))
             {
-                prompt.Text = "Save favorite";
-                prompt.FormBorderStyle = FormBorderStyle.FixedDialog;
+                prompt.Text = "Moonlight · Save favorite";
+                prompt.FormBorderStyle = FormBorderStyle.None;
                 prompt.StartPosition = FormStartPosition.CenterParent;
-                prompt.ClientSize = new Size(390, 145);
+                prompt.ClientSize = new Size(440, 220);
                 prompt.MinimizeBox = false;
                 prompt.MaximizeBox = false;
                 prompt.BackColor = Theme.Card;
                 prompt.ForeColor = Theme.Text;
                 prompt.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
-                label.Text = "Shortcut name (stored only on this PC):";
+                prompt.Paint += delegate(object sender, PaintEventArgs e)
+                {
+                    e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                    using (Pen edge = new Pen(Theme.Border))
+                    using (GraphicsPath outline = RoundedRectangle(new Rectangle(0, 0, prompt.Width - 1, prompt.Height - 1), 16))
+                        e.Graphics.DrawPath(edge, outline);
+                };
+
+                titleBar.BackColor = Color.FromArgb(8, 11, 16);
+                titleBar.Location = new Point(1, 1);
+                titleBar.Size = new Size(438, 57);
+                prompt.Controls.Add(titleBar);
+                logo.Location = new Point(13, 7);
+                logo.Size = new Size(42, 42);
+                titleBar.Controls.Add(logo);
+                title.Text = "SAVE A SHORTCUT";
+                title.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
+                title.ForeColor = Theme.Text;
+                title.BackColor = Color.Transparent;
+                title.Location = new Point(65, 18);
+                title.Size = new Size(240, 23);
+                titleBar.Controls.Add(title);
+
+                label.Text = "Choose a name. This shortcut stays on this PC.";
                 label.AutoSize = true;
-                label.Location = new Point(18, 19);
+                label.Location = new Point(22, 79);
                 label.ForeColor = Theme.Text;
-                box.Location = new Point(18, 47);
-                box.Size = new Size(350, 26);
+                label.BackColor = Color.Transparent;
+                box.Location = new Point(22, 111);
+                box.Size = new Size(396, 31);
                 box.Text = initial;
-                save.Text = "Save";
+                box.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
+                box.BackColor = Theme.Input;
+                box.ForeColor = Theme.Text;
+                box.BorderStyle = BorderStyle.FixedSingle;
+                box.AccessibleName = "Favorite shortcut name";
                 save.DialogResult = DialogResult.OK;
-                save.Location = new Point(204, 94);
-                save.Size = new Size(78, 30);
-                cancel.Text = "Cancel";
+                save.Font = new Font("Segoe UI", 8F, FontStyle.Bold, GraphicsUnit.Point);
+                save.Location = new Point(237, 164);
+                save.Size = new Size(108, 38);
                 cancel.DialogResult = DialogResult.Cancel;
-                cancel.Location = new Point(290, 94);
-                cancel.Size = new Size(78, 30);
+                cancel.Font = new Font("Segoe UI", 8F, FontStyle.Bold, GraphicsUnit.Point);
+                cancel.Location = new Point(354, 164);
+                cancel.Size = new Size(64, 38);
                 prompt.Controls.Add(label);
                 prompt.Controls.Add(box);
                 prompt.Controls.Add(save);
@@ -982,10 +1076,10 @@ namespace MoonlightLauncher
             favoriteCount.Text = favorites.Count.ToString();
             clearRecentLabel.Visible = recent.Count > 0;
 
-            if (favorites.Count == 0) favoritesList.Controls.Add(CreateEmptyRow("No favorites yet. Save one from the launch card."));
+            if (favorites.Count == 0) favoritesList.Controls.Add(CreateEmptyRow("No favorites yet", "Save a place from the launch card."));
             else foreach (GameEntry item in favorites) favoritesList.Controls.Add(CreateGameRow(item, true));
 
-            if (recent.Count == 0) recentList.Controls.Add(CreateEmptyRow("Games you open appear here."));
+            if (recent.Count == 0) recentList.Controls.Add(CreateEmptyRow("Nothing opened yet", "Your recent places will appear here."));
             else foreach (GameEntry item in recent) recentList.Controls.Add(CreateGameRow(item, false));
 
             LayoutLibraryControls();
@@ -1003,14 +1097,36 @@ namespace MoonlightLauncher
             }
         }
 
-        private Control CreateEmptyRow(string text)
+        private Control CreateEmptyRow(string heading, string detail)
         {
-            Label label = MakeLabel(text, 8F, FontStyle.Regular, Theme.Soft);
-            label.BackColor = Theme.CardAlt;
-            label.Padding = new Padding(10, 8, 8, 5);
-            label.Margin = new Padding(0, 0, 0, 7);
-            label.Size = new Size(Math.Max(180, favoritesList.ClientSize.Width - 23), 48);
-            return label;
+            Panel empty = new Panel();
+            empty.BackColor = Theme.CardAlt;
+            empty.Margin = new Padding(0, 0, 0, 7);
+            empty.Size = new Size(Math.Max(180, favoritesList.ClientSize.Width - 23), 58);
+
+            Label glyph = MakeLabel("✦", 15F, FontStyle.Bold, Theme.AccentDeep);
+            glyph.TextAlign = ContentAlignment.MiddleCenter;
+            glyph.Location = new Point(8, 9);
+            glyph.Size = new Size(34, 38);
+            empty.Controls.Add(glyph);
+
+            Label title = MakeLabel(heading, 8.5F, FontStyle.Bold, Theme.Text);
+            title.Location = new Point(50, 9);
+            title.Size = new Size(Math.Max(130, empty.Width - 60), 18);
+            title.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            empty.Controls.Add(title);
+
+            Label caption = MakeLabel(detail, 7.5F, FontStyle.Regular, Theme.Soft);
+            caption.Location = new Point(50, 30);
+            caption.Size = new Size(Math.Max(130, empty.Width - 60), 17);
+            caption.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            empty.Controls.Add(caption);
+            empty.Resize += delegate
+            {
+                title.Width = Math.Max(130, empty.ClientSize.Width - 60);
+                caption.Width = Math.Max(130, empty.ClientSize.Width - 60);
+            };
+            return empty;
         }
 
         private Control CreateGameRow(GameEntry item, bool isFavorite)
@@ -1020,6 +1136,13 @@ namespace MoonlightLauncher
             row.Margin = new Padding(0, 0, 0, 7);
             row.Height = 56;
             row.Width = Math.Max(180, (isFavorite ? favoritesList : recentList).ClientSize.Width - 23);
+            row.Paint += delegate(object sender, PaintEventArgs e)
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                using (GraphicsPath path = RoundedRectangle(new Rectangle(0, 0, Math.Max(1, row.Width - 1), Math.Max(1, row.Height - 1)), 10))
+                using (Pen border = new Pen(Theme.Border)) e.Graphics.DrawPath(border, path);
+                using (SolidBrush marker = new SolidBrush(Theme.AccentDeep)) e.Graphics.FillRectangle(marker, 1, 13, 2, row.Height - 26);
+            };
 
             Label name = MakeLabel(item.Name, 8F, FontStyle.Bold, Theme.Text);
             name.Location = new Point(10, 8);
@@ -1080,20 +1203,21 @@ namespace MoonlightLauncher
             BackColor = Theme.Background;
             ForeColor = Theme.Text;
             if (starField != null) starField.Invalidate();
-            if (titleBar != null) titleBar.BackColor = Color.FromArgb(13, 13, 13);
+            if (titleBar != null) titleBar.BackColor = Color.FromArgb(8, 11, 16);
             foreach (Panel card in cards) { card.BackColor = Theme.Card; card.Invalidate(); }
             foreach (Label label in labels)
             {
                 string text = label.Text ?? "";
-                if (text.StartsWith("✦") || text == "QUICK LAUNCH" || text == "YOUR DEVICE" || text == "FAVORITES" || text == "RECENTLY OPENED") label.ForeColor = Theme.AccentDeep;
+                if (text.StartsWith("✦") || text == "Quick launch" || text == "On this device" || text == "Favorites" || text == "Recently opened") label.ForeColor = Theme.AccentDeep;
                 else if (text.StartsWith("©")) label.ForeColor = Theme.Muted;
-                else if (text.StartsWith("No Roblox password") || text.StartsWith("Enter a place ID") || text.StartsWith("Favorites and recent") || text.StartsWith("Sign in only")) label.ForeColor = Theme.Soft;
+                else if (text.StartsWith("Launch · tune") || text.StartsWith("Your games, graphics") || text.StartsWith("A faster path") || text.StartsWith("No Roblox password") || text.StartsWith("Enter a place ID") || text.StartsWith("Favorites and recent") || text.StartsWith("Sign in only")) label.ForeColor = Theme.Soft;
                 else if (text.StartsWith("Ready to open") || text.StartsWith("Official Roblox") || text.StartsWith("Favorite saved")) label.ForeColor = Theme.Mint;
                 else if (text.StartsWith("Paste an ID") || text.StartsWith("Enter a numeric")) label.ForeColor = Theme.Muted;
                 else label.ForeColor = Theme.Text;
                 if (label.Parent == favoritesList || label.Parent == recentList) label.BackColor = Theme.CardAlt;
             }
-            if (experienceBox != null) { experienceBox.BackColor = Color.FromArgb(8, 8, 8); experienceBox.ForeColor = Theme.Text; }
+            if (experienceBox != null) { experienceBox.BackColor = Theme.Input; experienceBox.ForeColor = Theme.Text; }
+            if (experienceFrame != null) experienceFrame.Invalidate();
             if (favoritesList != null) favoritesList.BackColor = Theme.Card;
             if (recentList != null) recentList.BackColor = Theme.Card;
             if (themeButton != null) { themeButton.Text = "☾"; themeButton.ForeColor = Theme.AccentDeep; }
@@ -1234,6 +1358,62 @@ namespace MoonlightLauncher
         }
     }
 
+    internal sealed class MoonHeroArt : Control
+    {
+        public MoonHeroArt()
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
+            AccessibleRole = AccessibleRole.Graphic;
+            AccessibleName = "Moon and stars";
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            float scale = Math.Min(1F, Math.Min(Width / 150F, Height / 116F));
+            float cx = Width * 0.58F;
+            float cy = Height * 0.48F;
+            float r = 31F * scale;
+
+            using (Pen orbit = new Pen(Color.FromArgb(45, 183, 205, 229), 1F))
+            {
+                g.DrawEllipse(orbit, cx - 49F * scale, cy - 21F * scale, 98F * scale, 42F * scale);
+                g.DrawArc(orbit, cx - 44F * scale, cy - 38F * scale, 88F * scale, 77F * scale, 210F, 126F);
+            }
+
+            for (int i = 3; i >= 0; i--)
+            {
+                float halo = (r + (4 - i) * 8F * scale) * 2F;
+                using (SolidBrush glow = new SolidBrush(Color.FromArgb(7 + i * 3, 174, 203, 232)))
+                    g.FillEllipse(glow, cx - halo / 2F, cy - halo / 2F, halo, halo);
+            }
+
+            RectangleF moon = new RectangleF(cx - r, cy - r, r * 2F, r * 2F);
+            using (LinearGradientBrush surface = new LinearGradientBrush(moon, Color.FromArgb(248, 250, 253), Color.FromArgb(145, 166, 193), 42F))
+                g.FillEllipse(surface, moon);
+
+            using (SolidBrush crater = new SolidBrush(Color.FromArgb(50, 97, 115, 139)))
+            {
+                g.FillEllipse(crater, cx - 15F * scale, cy - 14F * scale, 8F * scale, 6F * scale);
+                g.FillEllipse(crater, cx + 7F * scale, cy - 7F * scale, 11F * scale, 8F * scale);
+                g.FillEllipse(crater, cx - 7F * scale, cy + 12F * scale, 6F * scale, 5F * scale);
+            }
+
+            using (Pen light = new Pen(Color.FromArgb(100, 246, 250, 255), 1F))
+                g.DrawArc(light, cx - r + 2F, cy - r + 2F, r * 2F - 4F, r * 2F - 4F, 198F, 126F);
+
+            using (SolidBrush star = new SolidBrush(Theme.Accent))
+            {
+                g.FillEllipse(star, 16F * scale, 26F * scale, 3F * scale, 3F * scale);
+                g.FillEllipse(star, 35F * scale, 85F * scale, 2.3F * scale, 2.3F * scale);
+                g.FillEllipse(star, 124F * scale, 37F * scale, 2.7F * scale, 2.7F * scale);
+                g.FillEllipse(star, 115F * scale, 91F * scale, 2F * scale, 2F * scale);
+            }
+        }
+    }
+
     internal enum ButtonKind { Primary, Secondary, Quiet }
 
     internal sealed class MoonButton : Button
@@ -1296,7 +1476,12 @@ namespace MoonlightLauncher
                 top = Blend(top, glow, hoverAmount * 0.14F);
                 bottom = Blend(bottom, glow, hoverAmount * 0.12F);
             }
-            if (!Enabled) { top = Blend(top, Theme.Background, 0.42F); bottom = top; text = Theme.Soft; }
+            if (!Enabled)
+            {
+                top = Blend(Theme.CardAlt, Theme.Background, 0.24F);
+                bottom = top;
+                text = Theme.Muted;
+            }
             using (GraphicsPath path = MoonForm.RoundedRectangle(rect, 10))
             using (LinearGradientBrush brush = new LinearGradientBrush(rect, top, bottom, 90F))
             using (Pen border = new Pen(Theme.Border))
@@ -1337,13 +1522,13 @@ namespace MoonlightLauncher
         public StarFieldPanel()
         {
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
-            for (int i = 0; i < 88; i++)
+            for (int i = 0; i < 48; i++)
             {
                 stars.Add(new Star { X = (float)random.NextDouble(), Y = (float)random.NextDouble(), Size = 0.7F + (float)random.NextDouble() * 1.7F, Phase = (float)random.NextDouble() * 6.28F, Speed = 0.3F + (float)random.NextDouble() * 0.7F });
             }
             animation = new Timer();
-            animation.Interval = 48;
-            animation.Tick += delegate { tick += 0.035F; Invalidate(); };
+            animation.Interval = 72;
+            animation.Tick += delegate { tick += 0.052F; Invalidate(); };
             animation.Start();
         }
 
@@ -1375,7 +1560,7 @@ namespace MoonlightLauncher
                     g.FillEllipse(brush, star.X * Width, star.Y * Height, star.Size, star.Size);
             }
 
-            if (((int)(tick * 10)) % 97 < 4)
+            if (((int)(tick * 7)) % 97 < 4)
             {
                 float x = (tick * 52F) % Math.Max(1, Width);
                 using (Pen trail = new Pen(Color.FromArgb(125, Color.FromArgb(232, 232, 235)), 1.2F))
@@ -1397,6 +1582,23 @@ namespace MoonlightLauncher
 
     internal sealed class GraphicsForm : Form
     {
+        private const int WM_NCHITTEST = 0x84;
+        private const int HTCLIENT = 1;
+        private const int HTLEFT = 10;
+        private const int HTRIGHT = 11;
+        private const int HTTOP = 12;
+        private const int HTTOPLEFT = 13;
+        private const int HTTOPRIGHT = 14;
+        private const int HTBOTTOM = 15;
+        private const int HTBOTTOMLEFT = 16;
+        private const int HTBOTTOMRIGHT = 17;
+
+        [DllImport("user32.dll")]
+        private static extern bool ReleaseCapture();
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int message, IntPtr wParam, IntPtr lParam);
+
         private sealed class FlagDefinition
         {
             public string Section;
@@ -1445,23 +1647,26 @@ namespace MoonlightLauncher
         private readonly Dictionary<string, FlagEditorRow> editors = new Dictionary<string, FlagEditorRow>();
         private readonly ToolTip toolTip = new ToolTip();
         private FlowLayoutPanel flagList;
+        private Panel advancedPanel;
         private Panel simplePanel;
+        private Panel titleBar;
         private Label clientPathLabel;
         private Label statusLabel;
         private Button applyButton;
         private Button advancedButton;
         private MoonToggle lowTextureToggle;
+        private TextBox flagSearchBox;
         private bool advancedMode;
         private string clientVersionDirectory;
         private string configFilePath;
 
         public GraphicsForm()
         {
-            Text = "Moonlight — Graphics & FastFlags";
+            Text = "Moonlight — Graphics studio";
             StartPosition = FormStartPosition.CenterParent;
-            FormBorderStyle = FormBorderStyle.Sizable;
-            MinimumSize = new Size(620, 500);
-            Size = new Size(700, 560);
+            FormBorderStyle = FormBorderStyle.None;
+            MinimumSize = new Size(760, 600);
+            Size = new Size(820, 660);
             BackColor = Theme.Background;
             ForeColor = Theme.Text;
             Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
@@ -1474,77 +1679,137 @@ namespace MoonlightLauncher
         {
             TableLayoutPanel layout = new TableLayoutPanel();
             layout.Dock = DockStyle.Fill;
-            layout.BackColor = Theme.Background;
-            layout.Padding = new Padding(20, 14, 20, 16);
+            layout.BackColor = Color.Transparent;
+            layout.Padding = new Padding(22, 82, 22, 18);
             layout.ColumnCount = 1;
             layout.RowCount = 3;
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 101F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 112F));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 122F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 132F));
 
             Panel intro = new Panel();
             intro.Dock = DockStyle.Fill;
             intro.BackColor = Color.Transparent;
 
-            Label eyebrow = MakeGraphicsLabel("☾  Graphics settings", 8F, FontStyle.Bold, Theme.AccentDeep);
+            Label eyebrow = MakeGraphicsLabel("Graphics studio", 8.5F, FontStyle.Bold, Theme.AccentDeep);
             eyebrow.Location = new Point(0, 0);
             eyebrow.Size = new Size(360, 18);
             intro.Controls.Add(eyebrow);
 
-            Label title = MakeGraphicsLabel("Graphics", 20F, FontStyle.Bold, Theme.Text);
-            title.Location = new Point(0, 20);
-            title.Size = new Size(400, 32);
+            Label title = MakeGraphicsLabel("Tune your Roblox client.", 23F, FontStyle.Bold, Theme.Text);
+            title.Location = new Point(0, 21);
+            title.Size = new Size(470, 34);
             intro.Controls.Add(title);
 
-            Label blurb = MakeGraphicsLabel("Simple controls for Roblox's supported local settings.", 8F, FontStyle.Regular, Theme.Muted);
+            Label blurb = MakeGraphicsLabel("Simple presets first. Fine controls when you want them.", 9F, FontStyle.Regular, Theme.Muted);
             blurb.Location = new Point(1, 57);
-            blurb.Size = new Size(620, 22);
+            blurb.Size = new Size(500, 20);
             intro.Controls.Add(blurb);
 
-            clientPathLabel = MakeGraphicsLabel("Looking for the official Roblox desktop client…", 7.5F, FontStyle.Regular, Theme.Soft);
-            clientPathLabel.Location = new Point(1, 80);
-            clientPathLabel.Size = new Size(620, 18);
+            clientPathLabel = MakeGraphicsLabel("Looking for the official Roblox desktop client…", 8F, FontStyle.Regular, Theme.Soft);
+            clientPathLabel.Location = new Point(1, 82);
+            clientPathLabel.Size = new Size(540, 18);
             intro.Controls.Add(clientPathLabel);
+
+            MoonHeroArt introArt = new MoonHeroArt();
+            introArt.Size = new Size(120, 105);
+            introArt.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            introArt.Location = new Point(Math.Max(0, intro.ClientSize.Width - introArt.Width - 3), -1);
+            intro.Controls.Add(introArt);
+            intro.Resize += delegate { introArt.Left = Math.Max(0, intro.ClientSize.Width - introArt.Width - 3); };
 
             simplePanel = new Panel();
             simplePanel.Dock = DockStyle.Fill;
             simplePanel.BackColor = Theme.Card;
-            simplePanel.Padding = new Padding(18);
             simplePanel.Paint += delegate(object sender, PaintEventArgs e)
             {
-                using (Pen pen = new Pen(Theme.Border))
-                using (GraphicsPath path = MoonForm.RoundedRectangle(new Rectangle(0, 0, Math.Max(1, simplePanel.Width - 1), Math.Max(1, simplePanel.Height - 1)), 14))
-                    e.Graphics.DrawPath(pen, path);
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                Rectangle bounds = new Rectangle(0, 0, Math.Max(1, simplePanel.Width - 1), Math.Max(1, simplePanel.Height - 1));
+                using (GraphicsPath path = MoonForm.RoundedRectangle(bounds, 18))
+                using (LinearGradientBrush fill = new LinearGradientBrush(bounds, Color.FromArgb(21, 29, 41), Theme.Card, 80F))
+                using (Pen border = new Pen(Theme.Border))
+                {
+                    e.Graphics.FillPath(fill, path);
+                    e.Graphics.DrawPath(border, path);
+                }
+                using (LinearGradientBrush glow = new LinearGradientBrush(new Rectangle(0, 0, Math.Max(1, simplePanel.Width), 1), Color.FromArgb(105, Theme.AccentDeep), Color.FromArgb(0, Theme.AccentDeep), 0F))
+                    e.Graphics.FillRectangle(glow, 22, 1, Math.Max(1, simplePanel.Width - 44), 2);
             };
 
-            Label presetTitle = MakeGraphicsLabel("Low texture mode", 13F, FontStyle.Bold, Theme.Text);
-            presetTitle.Location = new Point(18, 18);
-            presetTitle.Size = new Size(390, 25);
+            MoonHeroArt presetArt = new MoonHeroArt();
+            presetArt.Location = new Point(18, 51);
+            presetArt.Size = new Size(112, 108);
+            simplePanel.Controls.Add(presetArt);
+
+            Label profileLabel = MakeGraphicsLabel("Recommended profile", 8F, FontStyle.Bold, Theme.AccentDeep);
+            profileLabel.Location = new Point(143, 37);
+            profileLabel.Size = new Size(260, 18);
+            simplePanel.Controls.Add(profileLabel);
+
+            Label presetTitle = MakeGraphicsLabel("Low texture mode", 18F, FontStyle.Bold, Theme.Text);
+            presetTitle.Location = new Point(141, 59);
+            presetTitle.Size = new Size(400, 30);
             simplePanel.Controls.Add(presetTitle);
 
-            Label presetDescription = MakeGraphicsLabel("Uses a Roblox-allowlisted setting to reduce texture detail. This may help older PCs; the game may ignore it.", 8.5F, FontStyle.Regular, Theme.Muted);
-            presetDescription.Location = new Point(19, 52);
-            presetDescription.Size = new Size(490, 42);
+            Label presetDescription = MakeGraphicsLabel("Reduce texture detail with a local Roblox setting. The client may ignore it.", 9F, FontStyle.Regular, Theme.Muted);
+            presetDescription.Location = new Point(143, 96);
+            presetDescription.Size = new Size(430, 40);
             simplePanel.Controls.Add(presetDescription);
 
             lowTextureToggle = new MoonToggle();
-            lowTextureToggle.Location = new Point(19, 104);
-            lowTextureToggle.Size = new Size(56, 32);
+            lowTextureToggle.Location = new Point(Math.Max(600, simplePanel.ClientSize.Width - 91), 69);
+            lowTextureToggle.Size = new Size(62, 36);
+            lowTextureToggle.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lowTextureToggle.AccessibleName = "Low texture mode";
             simplePanel.Controls.Add(lowTextureToggle);
 
-            Label toggleState = MakeGraphicsLabel("Turn on", 8.5F, FontStyle.Bold, Theme.Text);
-            toggleState.Location = new Point(85, 110);
-            toggleState.Size = new Size(100, 20);
+            Label toggleState = MakeGraphicsLabel("Off", 8.5F, FontStyle.Bold, Theme.Muted);
+            toggleState.TextAlign = ContentAlignment.MiddleCenter;
+            toggleState.Location = new Point(Math.Max(590, simplePanel.ClientSize.Width - 95), 112);
+            toggleState.Size = new Size(70, 21);
+            toggleState.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             simplePanel.Controls.Add(toggleState);
-            lowTextureToggle.CheckedChanged += delegate { toggleState.Text = lowTextureToggle.Checked ? "On" : "Off"; };
+            lowTextureToggle.CheckedChanged += delegate
+            {
+                toggleState.Text = lowTextureToggle.Checked ? "On" : "Off";
+                toggleState.ForeColor = lowTextureToggle.Checked ? Theme.AccentDeep : Theme.Muted;
+            };
+
+            Label restartNote = MakeGraphicsLabel("Takes effect after you restart Roblox.", 8F, FontStyle.Regular, Theme.Soft);
+            restartNote.Location = new Point(143, 145);
+            restartNote.Size = new Size(410, 20);
+            simplePanel.Controls.Add(restartNote);
+
+            Panel simpleDivider = new Panel();
+            simpleDivider.BackColor = Theme.Border;
+            simpleDivider.Height = 1;
+            simpleDivider.Width = Math.Max(250, simplePanel.ClientSize.Width - 44);
+            simpleDivider.Location = new Point(22, 191);
+            simpleDivider.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            simplePanel.Controls.Add(simpleDivider);
+
+            Label explainTitle = MakeGraphicsLabel("Built for a quick change", 9F, FontStyle.Bold, Theme.Text);
+            explainTitle.Location = new Point(24, 207);
+            explainTitle.Size = new Size(230, 20);
+            simplePanel.Controls.Add(explainTitle);
+
+            Label explainText = MakeGraphicsLabel("Your original settings are backed up so you can restore them later.", 8F, FontStyle.Regular, Theme.Muted);
+            explainText.Location = new Point(24, 231);
+            explainText.Size = new Size(570, 20);
+            simplePanel.Controls.Add(explainText);
+
+            simplePanel.Resize += delegate
+            {
+                simpleDivider.Width = Math.Max(250, simplePanel.ClientSize.Width - 44);
+                explainText.Width = Math.Max(250, simplePanel.ClientSize.Width - 48);
+            };
 
             flagList = new FlowLayoutPanel();
             flagList.Dock = DockStyle.Fill;
             flagList.FlowDirection = FlowDirection.TopDown;
             flagList.WrapContents = false;
             flagList.AutoScroll = true;
-            flagList.BackColor = Theme.Background;
+            flagList.BackColor = Color.Transparent;
             flagList.Padding = new Padding(0, 3, 8, 3);
             string lastSection = "";
             foreach (FlagDefinition definition in AllowedFlags)
@@ -1563,76 +1828,218 @@ namespace MoonlightLauncher
                 flagList.Controls.Add(CreateFlagRow(row));
             }
 
+            advancedPanel = new Panel();
+            advancedPanel.Dock = DockStyle.Fill;
+            advancedPanel.BackColor = Color.Transparent;
+
+            Panel searchFrame = new Panel();
+            searchFrame.Dock = DockStyle.Top;
+            searchFrame.Height = 46;
+            searchFrame.BackColor = Color.Transparent;
+
+            Label searchLabel = MakeGraphicsLabel("⌕", 16F, FontStyle.Regular, Theme.AccentDeep);
+            searchLabel.TextAlign = ContentAlignment.MiddleCenter;
+            searchLabel.Location = new Point(3, 5);
+            searchLabel.Size = new Size(36, 32);
+            searchFrame.Controls.Add(searchLabel);
+
+            flagSearchBox = new TextBox();
+            flagSearchBox.Location = new Point(40, 8);
+            flagSearchBox.Size = new Size(500, 27);
+            flagSearchBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            flagSearchBox.BackColor = Theme.Input;
+            flagSearchBox.ForeColor = Theme.Text;
+            flagSearchBox.BorderStyle = BorderStyle.FixedSingle;
+            flagSearchBox.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
+            flagSearchBox.AccessibleName = "Search FastFlag names and descriptions";
+            flagSearchBox.TextChanged += delegate { ApplyFlagFilter(); };
+            searchFrame.Controls.Add(flagSearchBox);
+
+            Label searchHint = MakeGraphicsLabel("Search allowlisted settings", 7.5F, FontStyle.Regular, Theme.Soft);
+            searchHint.Location = new Point(43, 34);
+            searchHint.Size = new Size(260, 16);
+            searchFrame.Controls.Add(searchHint);
+            flagList.Top = searchFrame.Bottom;
+            advancedPanel.Controls.Add(flagList);
+            advancedPanel.Controls.Add(searchFrame);
+            advancedPanel.Visible = false;
+
             Panel footer = new Panel();
             footer.Dock = DockStyle.Fill;
             footer.BackColor = Color.Transparent;
-            statusLabel = MakeGraphicsLabel("Settings have not been changed.", 8F, FontStyle.Regular, Theme.Muted);
+            statusLabel = MakeGraphicsLabel("Settings are unchanged.", 8.5F, FontStyle.Regular, Theme.Muted);
             statusLabel.Location = new Point(0, 0);
-            statusLabel.Size = new Size(620, 22);
+            statusLabel.Size = new Size(700, 22);
+            statusLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             footer.Controls.Add(statusLabel);
 
             FlowLayoutPanel actions = new FlowLayoutPanel();
-            actions.Location = new Point(0, 26);
-            actions.Size = new Size(620, 42);
+            actions.Location = new Point(0, 28);
+            actions.Size = new Size(700, 42);
             actions.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             actions.BackColor = Color.Transparent;
             actions.WrapContents = false;
 
             applyButton = new MoonButton("Apply", ButtonKind.Primary);
             applyButton.Font = new Font("Segoe UI", 8F, FontStyle.Bold, GraphicsUnit.Point);
-            applyButton.Size = new Size(112, 38);
+            applyButton.Size = new Size(122, 40);
             applyButton.Click += delegate { ApplySettings(); };
             actions.Controls.Add(applyButton);
 
             Button restore = new MoonButton("Restore original", ButtonKind.Secondary);
             restore.Font = new Font("Segoe UI", 8F, FontStyle.Bold, GraphicsUnit.Point);
-            restore.Size = new Size(132, 38);
+            restore.Size = new Size(146, 40);
             restore.Click += delegate { RestoreBackup(); };
             actions.Controls.Add(restore);
 
             advancedButton = new MoonButton("More settings", ButtonKind.Quiet);
             advancedButton.Font = new Font("Segoe UI", 8F, FontStyle.Bold, GraphicsUnit.Point);
-            advancedButton.Size = new Size(132, 38);
+            advancedButton.Size = new Size(138, 40);
             advancedButton.Click += delegate { ToggleAdvancedView(); };
             actions.Controls.Add(advancedButton);
 
             Button help = new MoonButton("Graphics help", ButtonKind.Secondary);
             help.Font = new Font("Segoe UI", 8F, FontStyle.Bold, GraphicsUnit.Point);
-            help.Size = new Size(120, 38);
+            help.Size = new Size(126, 40);
             help.Click += delegate { OpenGraphicsHelp(); };
             actions.Controls.Add(help);
             footer.Controls.Add(actions);
 
-            Label note = MakeGraphicsLabel("Close Roblox first. Restart it after applying settings. Restore original returns to your saved settings.", 7.2F, FontStyle.Regular, Theme.Soft);
-            note.Location = new Point(0, 76);
-            note.Size = new Size(620, 35);
+            Label note = MakeGraphicsLabel("Close Roblox before applying. Restore original returns to your saved settings.", 7.8F, FontStyle.Regular, Theme.Soft);
+            note.Location = new Point(0, 78);
+            note.Size = new Size(700, 34);
+            note.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             footer.Controls.Add(note);
 
             layout.Controls.Add(intro, 0, 0);
             layout.Controls.Add(simplePanel, 0, 1);
-            layout.Controls.Add(flagList, 0, 1);
-            flagList.Visible = false;
+            layout.Controls.Add(advancedPanel, 0, 1);
             layout.Controls.Add(footer, 0, 2);
             Controls.Add(layout);
+
+            titleBar = BuildGraphicsTitleBar();
+            Controls.Add(titleBar);
+            titleBar.BringToFront();
+        }
+
+        private Panel BuildGraphicsTitleBar()
+        {
+            Panel bar = new Panel();
+            bar.Dock = DockStyle.Top;
+            bar.Height = 64;
+            bar.BackColor = Color.FromArgb(8, 11, 16);
+            bar.MouseDown += DragGraphicsWindow;
+            bar.Paint += delegate(object sender, PaintEventArgs e)
+            {
+                using (Pen line = new Pen(Theme.Border)) e.Graphics.DrawLine(line, 0, bar.Height - 1, bar.Width, bar.Height - 1);
+            };
+
+            MoonLogo logo = new MoonLogo();
+            logo.Location = new Point(18, 10);
+            logo.Size = new Size(42, 42);
+            bar.Controls.Add(logo);
+
+            Label brand = MakeGraphicsLabel("MOONLIGHT", 10F, FontStyle.Bold, Theme.Text);
+            brand.Location = new Point(72, 12);
+            brand.Size = new Size(180, 19);
+            brand.MouseDown += DragGraphicsWindow;
+            bar.Controls.Add(brand);
+
+            Label caption = MakeGraphicsLabel("Graphics studio", 8F, FontStyle.Regular, Theme.Soft);
+            caption.Location = new Point(72, 33);
+            caption.Size = new Size(200, 17);
+            caption.MouseDown += DragGraphicsWindow;
+            bar.Controls.Add(caption);
+
+            Button close = new MoonButton("×", ButtonKind.Quiet);
+            close.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            close.Size = new Size(38, 34);
+            close.Location = new Point(Width - 52, 15);
+            close.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            close.Click += delegate { Close(); };
+            bar.Controls.Add(close);
+            return bar;
+        }
+
+        private void DragGraphicsWindow(object sender, MouseEventArgs e)
+        {
+            if (e.Button != MouseButtons.Left) return;
+            ReleaseCapture();
+            SendMessage(Handle, 0xA1, new IntPtr(2), IntPtr.Zero);
+        }
+
+        protected override void WndProc(ref Message message)
+        {
+            base.WndProc(ref message);
+            if (message.Msg != WM_NCHITTEST || WindowState == FormWindowState.Maximized) return;
+
+            Point point = PointToClient(new Point((int)message.LParam & 0xffff, ((int)message.LParam >> 16) & 0xffff));
+            int border = 7;
+            bool left = point.X <= border;
+            bool right = point.X >= ClientSize.Width - border;
+            bool top = point.Y <= border;
+            bool bottom = point.Y >= ClientSize.Height - border;
+            if (top && left) message.Result = new IntPtr(HTTOPLEFT);
+            else if (top && right) message.Result = new IntPtr(HTTOPRIGHT);
+            else if (bottom && left) message.Result = new IntPtr(HTBOTTOMLEFT);
+            else if (bottom && right) message.Result = new IntPtr(HTBOTTOMRIGHT);
+            else if (left) message.Result = new IntPtr(HTLEFT);
+            else if (right) message.Result = new IntPtr(HTRIGHT);
+            else if (top) message.Result = new IntPtr(HTTOP);
+            else if (bottom) message.Result = new IntPtr(HTBOTTOM);
+            else message.Result = new IntPtr(HTCLIENT);
         }
 
         private void ToggleAdvancedView()
         {
             advancedMode = !advancedMode;
             simplePanel.Visible = !advancedMode;
-            flagList.Visible = advancedMode;
+            advancedPanel.Visible = advancedMode;
             advancedButton.Text = advancedMode ? "Simple view" : "More settings";
-            applyButton.Text = advancedMode ? "Apply selected" : "Apply";
+            applyButton.Text = advancedMode ? "Apply selected" : "Apply profile";
             if (advancedMode)
             {
-                MinimumSize = new Size(820, 680);
-                Size = new Size(980, 790);
+                MinimumSize = new Size(820, 620);
+                Size = new Size(980, 700);
             }
             else
             {
-                MinimumSize = new Size(620, 500);
-                Size = new Size(700, 560);
+                MinimumSize = new Size(760, 600);
+                Size = new Size(820, 660);
             }
+        }
+
+        private void ApplyFlagFilter()
+        {
+            if (flagList == null || flagSearchBox == null) return;
+            string query = flagSearchBox.Text.Trim();
+            flagList.SuspendLayout();
+
+            foreach (Control control in flagList.Controls)
+            {
+                Panel row = control as Panel;
+                FlagDefinition definition = row == null ? null : row.Tag as FlagDefinition;
+                if (definition != null)
+                {
+                    bool matches = query.Length == 0 || definition.Key.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 || definition.Description.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 || definition.Section.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+                    row.Visible = matches;
+                }
+            }
+
+            for (int i = 0; i < flagList.Controls.Count; i++)
+            {
+                Label section = flagList.Controls[i] as Label;
+                if (section == null) continue;
+                bool anyVisible = false;
+                for (int j = i + 1; j < flagList.Controls.Count; j++)
+                {
+                    if (flagList.Controls[j] is Label) break;
+                    if (flagList.Controls[j].Visible) { anyVisible = true; break; }
+                }
+                section.Visible = anyVisible;
+            }
+
+            flagList.ResumeLayout(true);
         }
 
         private FlagEditorRow CreateEditorRow(FlagDefinition definition)
@@ -1647,13 +2054,13 @@ namespace MoonlightLauncher
                 row.BooleanValue.Items.Add("True");
                 row.BooleanValue.Items.Add("False");
                 row.BooleanValue.SelectedIndex = 0;
-                row.BooleanValue.BackColor = Color.FromArgb(15, 15, 18);
+                row.BooleanValue.BackColor = Theme.Input;
                 row.BooleanValue.ForeColor = Theme.Text;
             }
             else
             {
                 row.IntegerValue = new TextBox();
-                row.IntegerValue.BackColor = Color.FromArgb(8, 8, 10);
+                row.IntegerValue.BackColor = Theme.Input;
                 row.IntegerValue.ForeColor = Theme.Text;
                 row.IntegerValue.BorderStyle = BorderStyle.FixedSingle;
                 row.IntegerValue.Font = new Font("Segoe UI", 8F, FontStyle.Regular, GraphicsUnit.Point);
@@ -1664,42 +2071,48 @@ namespace MoonlightLauncher
         private Panel CreateFlagRow(FlagEditorRow row)
         {
             Panel card = new Panel();
-            card.Height = row.Definition.IsBoolean ? 60 : 66;
+            card.Height = row.Definition.IsBoolean ? 68 : 72;
             card.Width = Math.Max(700, flagList.ClientSize.Width - 26);
-            card.Margin = new Padding(0, 0, 0, 5);
+            card.Margin = new Padding(0, 0, 0, 7);
             card.BackColor = Theme.Card;
+            card.Tag = row.Definition;
             card.Paint += delegate(object sender, PaintEventArgs e)
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                Rectangle bounds = new Rectangle(0, 0, Math.Max(1, card.Width - 1), Math.Max(1, card.Height - 1));
+                using (GraphicsPath path = MoonForm.RoundedRectangle(bounds, 12))
+                using (LinearGradientBrush fill = new LinearGradientBrush(bounds, Color.FromArgb(18, 24, 34), Theme.Card, 0F))
                 using (Pen pen = new Pen(Theme.Border))
-                using (GraphicsPath path = MoonForm.RoundedRectangle(new Rectangle(0, 0, Math.Max(1, card.Width - 1), Math.Max(1, card.Height - 1)), 10))
+                {
+                    e.Graphics.FillPath(fill, path);
                     e.Graphics.DrawPath(pen, path);
+                }
             };
 
-            Label key = MakeGraphicsLabel(row.Definition.Key, 7.6F, FontStyle.Bold, Theme.Text);
-            key.Location = new Point(12, 8);
-            key.Size = new Size(Math.Max(300, card.Width - 200), 18);
+            Label key = MakeGraphicsLabel(row.Definition.Key, 8.5F, FontStyle.Bold, Theme.Text);
+            key.Location = new Point(16, 10);
+            key.Size = new Size(Math.Max(300, card.Width - 208), 20);
             key.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             card.Controls.Add(key);
 
-            Label description = MakeGraphicsLabel(row.Definition.Description, 7.2F, FontStyle.Regular, Theme.Soft);
-            description.Location = new Point(12, 29);
-            description.Size = new Size(Math.Max(300, card.Width - 200), 22);
+            Label description = MakeGraphicsLabel(row.Definition.Description, 7.8F, FontStyle.Regular, Theme.Muted);
+            description.Location = new Point(16, 34);
+            description.Size = new Size(Math.Max(300, card.Width - 208), 22);
             description.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             card.Controls.Add(description);
             toolTip.SetToolTip(key, "This exact name is on Roblox's published local-client FastFlag allowlist.");
 
             if (row.Definition.IsBoolean)
             {
-                row.BooleanValue.Location = new Point(card.Width - 161, 16);
-                row.BooleanValue.Size = new Size(145, 26);
+                row.BooleanValue.Location = new Point(card.Width - 167, 20);
+                row.BooleanValue.Size = new Size(150, 28);
                 row.BooleanValue.Anchor = AnchorStyles.Top | AnchorStyles.Right;
                 card.Controls.Add(row.BooleanValue);
             }
             else
             {
-                row.IntegerValue.Location = new Point(card.Width - 161, 16);
-                row.IntegerValue.Size = new Size(145, 28);
+                row.IntegerValue.Location = new Point(card.Width - 167, 20);
+                row.IntegerValue.Size = new Size(150, 30);
                 row.IntegerValue.Anchor = AnchorStyles.Top | AnchorStyles.Right;
                 toolTip.SetToolTip(row.IntegerValue, "Optional: enter a 32-bit integer. Leave blank to keep Roblox's current value.");
                 card.Controls.Add(row.IntegerValue);
@@ -1707,10 +2120,10 @@ namespace MoonlightLauncher
 
             card.Resize += delegate
             {
-                key.Width = Math.Max(300, card.ClientSize.Width - 200);
-                description.Width = Math.Max(300, card.ClientSize.Width - 200);
+                key.Width = Math.Max(300, card.ClientSize.Width - 208);
+                description.Width = Math.Max(300, card.ClientSize.Width - 208);
                 Control editor = row.BooleanValue != null ? (Control)row.BooleanValue : (Control)row.IntegerValue;
-                editor.Left = card.ClientSize.Width - 161;
+                editor.Left = card.ClientSize.Width - 167;
             };
             flagList.Resize += delegate { card.Width = Math.Max(700, flagList.ClientSize.Width - 26); };
             return card;
@@ -1942,3 +2355,4 @@ namespace MoonlightLauncher
         }
     }
 }
+

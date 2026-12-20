@@ -21,8 +21,8 @@ using System.Web.Script.Serialization;
 [assembly: AssemblyCompany("Melandro")]
 [assembly: AssemblyProduct("Moonlight")]
 [assembly: AssemblyCopyright("Copyright © 2026 Melandro")]
-[assembly: AssemblyVersion("1.4.1.0")]
-[assembly: AssemblyFileVersion("1.4.1.0")]
+[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyFileVersion("1.5.0.0")]
 
 namespace MoonlightLauncher
 {
@@ -31,11 +31,11 @@ namespace MoonlightLauncher
         [STAThread]
         private static void Main()
         {
+            AppPreferences.Load();
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
             Application.ThreadException += delegate(object sender, System.Threading.ThreadExceptionEventArgs args)
             {
-                Diagnostics.Write("WinForms exception: " + args.Exception);
-                MessageBox.Show("Moonlight hit a startup error. Details were saved to the temporary log file.\r\n\r\n" + args.Exception.Message, "Moonlight", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Diagnostics.ShowException("Moonlight error", args.Exception);
             };
             AppDomain.CurrentDomain.UnhandledException += delegate(object sender, UnhandledExceptionEventArgs args)
             {
@@ -45,14 +45,16 @@ namespace MoonlightLauncher
             {
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
-                using (MoonSplashForm splash = new MoonSplashForm()) splash.ShowDialog();
+                if (!AppPreferences.ReducedMotion)
+                {
+                    using (MoonSplashForm splash = new MoonSplashForm()) splash.ShowDialog();
+                }
                 MoonForm form = new MoonForm();
                 Application.Run(form);
             }
             catch (Exception ex)
             {
-                Diagnostics.Write("Main catch: " + ex);
-                MessageBox.Show("Moonlight could not start. Details were saved to the temporary log file.\r\n\r\n" + ex.Message, "Moonlight", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Diagnostics.ShowException("Moonlight could not start", ex);
             }
         }
     }
@@ -65,6 +67,25 @@ namespace MoonlightLauncher
         {
             try { File.AppendAllText(LogPath, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") + "  " + line + Environment.NewLine); }
             catch { }
+        }
+
+        public static void ShowException(string title, Exception ex)
+        {
+            Write(title + ": " + ex);
+            string details = "Moonlight " + Assembly.GetExecutingAssembly().GetName().Version + Environment.NewLine + ex + Environment.NewLine + "Log: " + LogPath;
+            DialogResult result = MessageBox.Show(
+                "Moonlight hit an error. Details were saved locally to the temporary log.\r\n\r\n" + ex.Message +
+                "\r\n\r\nChoose Yes to copy the full error details (they may include local file paths).",
+                title, MessageBoxButtons.YesNo, MessageBoxIcon.Error);
+            if (result == DialogResult.Yes)
+            {
+                try
+                {
+                    Clipboard.SetText(details);
+                    MessageBox.Show("Error details copied. Paste them into your support message when you're ready.", "Moonlight", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch { MessageBox.Show("Windows could not access the clipboard. The full details remain in " + LogPath, "Moonlight", MessageBoxButtons.OK, MessageBoxIcon.Information); }
+            }
         }
     }
 
@@ -229,6 +250,7 @@ namespace MoonlightLauncher
         private Button graphicsButton;
         private Button saveButton;
         private Button signInButton;
+        private Button toolsButton;
         private readonly List<Label> labels = new List<Label>();
         private readonly List<Panel> cards = new List<Panel>();
         private Timer entranceTimer;
@@ -254,9 +276,10 @@ namespace MoonlightLauncher
             LoadSavedItems();
             BuildWindow();
             RenderLists();
+            AppPreferences.ApplyTextScale(this);
             SetTheme();
 
-            Opacity = 0.0;
+            Opacity = AppPreferences.ReducedMotion ? 1.0 : 0.0;
             entranceTimer = new Timer();
             entranceTimer.Interval = 18;
             entranceTimer.Tick += delegate
@@ -268,7 +291,17 @@ namespace MoonlightLauncher
                     entranceTimer.Stop();
                 }
             };
-            Shown += delegate { entranceTimer.Start(); };
+            Shown += delegate
+            {
+                if (!AppPreferences.ReducedMotion) entranceTimer.Start();
+                else Opacity = 1.0;
+                if (!AppPreferences.FirstRunCheckShown)
+                {
+                    AppPreferences.FirstRunCheckShown = true;
+                    AppPreferences.Save();
+                    using (ControlCenterForm controlCenter = new ControlCenterForm()) controlCenter.ShowDialog(this);
+                }
+            };
         }
 
         private void BuildWindow()
@@ -368,13 +401,21 @@ namespace MoonlightLauncher
             themeButton.Cursor = Cursors.Default;
             themeButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             themeButton.Size = new Size(38, 34);
-            themeButton.Location = new Point(Width - 337, 19);
+            themeButton.Location = new Point(Width - 350, 19);
             bar.Controls.Add(themeButton);
+
+            toolsButton = CreateButton("⚙", ButtonKind.Quiet);
+            toolsButton.AccessibleName = "Setup, preferences, and updates";
+            toolsButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            toolsButton.Size = new Size(38, 34);
+            toolsButton.Location = new Point(Width - 301, 19);
+            toolsButton.Click += delegate { OpenControlCenter(); };
+            bar.Controls.Add(toolsButton);
 
             signInButton = CreateButton("Sign in on Roblox", ButtonKind.Secondary);
             signInButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             signInButton.Size = new Size(142, 36);
-            signInButton.Location = new Point(Width - 286, 18);
+            signInButton.Location = new Point(Width - 252, 18);
             signInButton.Click += delegate { OpenOfficialLogin(); };
             bar.Controls.Add(signInButton);
 
@@ -395,8 +436,9 @@ namespace MoonlightLauncher
             bar.Resize += delegate
             {
                 founderBadge.Left = bar.ClientSize.Width - 521;
-                themeButton.Left = bar.ClientSize.Width - 337;
-                signInButton.Left = bar.ClientSize.Width - 286;
+                themeButton.Left = bar.ClientSize.Width - 350;
+                toolsButton.Left = bar.ClientSize.Width - 301;
+                signInButton.Left = bar.ClientSize.Width - 252;
                 minimize.Left = bar.ClientSize.Width - 96;
                 close.Left = bar.ClientSize.Width - 51;
             };
@@ -887,6 +929,11 @@ namespace MoonlightLauncher
             }
         }
 
+        private void OpenControlCenter()
+        {
+            using (ControlCenterForm controlCenter = new ControlCenterForm()) controlCenter.ShowDialog(this);
+        }
+
         private void CopyExperienceLink(string id)
         {
             try
@@ -1269,7 +1316,9 @@ namespace MoonlightLauncher
             {
                 if (checkedValue == value) return;
                 checkedValue = value;
-                animation.Start();
+                position = AppPreferences.ReducedMotion ? (checkedValue ? 1F : 0F) : position;
+                if (AppPreferences.ReducedMotion) { animation.Stop(); Invalidate(); }
+                else animation.Start();
                 EventHandler handler = CheckedChanged;
                 if (handler != null) handler(this, EventArgs.Empty);
             }
@@ -1448,7 +1497,7 @@ namespace MoonlightLauncher
             animation.Tick += delegate { phase += 0.028F; Invalidate(); };
             VisibleChanged += delegate
             {
-                if (Visible) animation.Start();
+                if (Visible && !AppPreferences.ReducedMotion) animation.Start();
                 else animation.Stop();
             };
         }
@@ -1626,8 +1675,18 @@ namespace MoonlightLauncher
                 if (hoverAmount <= 0F) { hoverAmount = 0F; hoverTimer.Stop(); }
                 Invalidate();
             };
-            MouseEnter += delegate { hovering = true; hoverTimer.Start(); };
-            MouseLeave += delegate { hovering = false; hoverTimer.Start(); };
+            MouseEnter += delegate
+            {
+                hovering = true;
+                if (AppPreferences.ReducedMotion) { hoverAmount = 0F; Invalidate(); }
+                else hoverTimer.Start();
+            };
+            MouseLeave += delegate
+            {
+                hovering = false;
+                if (AppPreferences.ReducedMotion) { hoverAmount = 0F; Invalidate(); }
+                else hoverTimer.Start();
+            };
             EnabledChanged += delegate { Invalidate(); };
         }
 
@@ -1716,7 +1775,7 @@ namespace MoonlightLauncher
             animation = new Timer();
             animation.Interval = 72;
             animation.Tick += delegate { tick += 0.052F; Invalidate(); };
-            animation.Start();
+            if (!AppPreferences.ReducedMotion) animation.Start();
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -1846,6 +1905,8 @@ namespace MoonlightLauncher
         private MoonToggle lowTextureToggle;
         private MoonToggle altEnterToggle;
         private ComboBox graphicsBackend;
+        private ComboBox profileSelector;
+        private Label profileDescription;
         private Panel fullscreenTile;
         private Panel backendTile;
         private TextBox flagSearchBox;
@@ -1853,6 +1914,7 @@ namespace MoonlightLauncher
         private Point entranceTarget;
         private int entranceFrame;
         private bool advancedMode;
+        private bool updatingProfile;
         private string clientVersionDirectory;
         private string configFilePath;
 
@@ -1869,7 +1931,9 @@ namespace MoonlightLauncher
             BuildInterface();
             DetectClient();
             LoadCurrentSettings();
-            Opacity = 0.0;
+            ApplyQuickProfileDescription();
+            AppPreferences.ApplyTextScale(this);
+            Opacity = AppPreferences.ReducedMotion ? 1.0 : 0.0;
             entranceAnimation = new Timer();
             entranceAnimation.Interval = 15;
             entranceAnimation.Tick += delegate
@@ -1888,6 +1952,12 @@ namespace MoonlightLauncher
             Shown += delegate
             {
                 entranceTarget = Location;
+                if (AppPreferences.ReducedMotion)
+                {
+                    Opacity = 1.0;
+                    Location = entranceTarget;
+                    return;
+                }
                 Location = new Point(entranceTarget.X, entranceTarget.Y + 12);
                 entranceAnimation.Start();
             };
@@ -1965,7 +2035,7 @@ namespace MoonlightLauncher
             presetArt.Size = new Size(112, 108);
             simplePanel.Controls.Add(presetArt);
 
-            Label profileLabel = MakeGraphicsLabel("Recommended profile", 8F, FontStyle.Bold, Theme.AccentDeep);
+            Label profileLabel = MakeGraphicsLabel("GRAPHICS PROFILE", 8F, FontStyle.Bold, Theme.AccentDeep);
             profileLabel.Location = new Point(143, 37);
             profileLabel.Size = new Size(260, 18);
             simplePanel.Controls.Add(profileLabel);
@@ -1975,10 +2045,30 @@ namespace MoonlightLauncher
             presetTitle.Size = new Size(400, 30);
             simplePanel.Controls.Add(presetTitle);
 
-            Label presetDescription = MakeGraphicsLabel("Reduce texture detail with a local Roblox setting. The client may ignore it.", 9F, FontStyle.Regular, Theme.Muted);
+            Label presetDescription = MakeGraphicsLabel("Choose a quick starting point. Preview the exact local settings before applying.", 9F, FontStyle.Regular, Theme.Muted);
             presetDescription.Location = new Point(143, 96);
             presetDescription.Size = new Size(430, 40);
             simplePanel.Controls.Add(presetDescription);
+            profileDescription = presetDescription;
+
+            profileSelector = new ComboBox();
+            profileSelector.DropDownStyle = ComboBoxStyle.DropDownList;
+            profileSelector.FlatStyle = FlatStyle.Flat;
+            profileSelector.Items.Add("Balanced");
+            profileSelector.Items.Add("Low textures");
+            profileSelector.Items.Add("Custom");
+            profileSelector.SelectedIndex = 0;
+            profileSelector.BackColor = Theme.Input;
+            profileSelector.ForeColor = Theme.Text;
+            profileSelector.Font = new Font("Segoe UI", 8F, FontStyle.Regular, GraphicsUnit.Point);
+            profileSelector.AccessibleName = "Graphics profile preset";
+            profileSelector.Location = new Point(143, 136);
+            profileSelector.Size = new Size(220, 26);
+            profileSelector.SelectedIndexChanged += delegate
+            {
+                if (!updatingProfile) ApplyQuickProfileSelection();
+            };
+            simplePanel.Controls.Add(profileSelector);
 
             lowTextureToggle = new MoonToggle();
             lowTextureToggle.Location = new Point(600, 69);
@@ -1995,11 +2085,12 @@ namespace MoonlightLauncher
             {
                 textureStateLabel.Text = lowTextureToggle.Checked ? "ON" : "OFF";
                 textureStateLabel.ForeColor = lowTextureToggle.Checked ? Theme.AccentDeep : Theme.Muted;
+                if (!updatingProfile) MarkQuickProfileCustom();
             };
 
             Label restartNote = MakeGraphicsLabel("Takes effect after you restart Roblox.", 8F, FontStyle.Regular, Theme.Soft);
-            restartNote.Location = new Point(143, 145);
-            restartNote.Size = new Size(410, 20);
+            restartNote.Location = new Point(374, 139);
+            restartNote.Size = new Size(245, 20);
             simplePanel.Controls.Add(restartNote);
 
             simpleDivider = new Panel();
@@ -2039,6 +2130,7 @@ namespace MoonlightLauncher
             altEnterToggle.Location = new Point(285, 9);
             altEnterToggle.Size = new Size(50, 32);
             altEnterToggle.AccessibleName = "Alt plus Enter fullscreen override";
+            altEnterToggle.CheckedChanged += delegate { if (!updatingProfile) MarkQuickProfileCustom(); };
             fullscreenTile.Controls.Add(altEnterToggle);
 
             backendTile = CreateQuickTile();
@@ -2067,6 +2159,7 @@ namespace MoonlightLauncher
             graphicsBackend.ForeColor = Theme.Text;
             graphicsBackend.Font = new Font("Segoe UI", 8F, FontStyle.Regular, GraphicsUnit.Point);
             graphicsBackend.AccessibleName = "Graphics backend override";
+            graphicsBackend.SelectedIndexChanged += delegate { if (!updatingProfile) MarkQuickProfileCustom(); };
             backendTile.Controls.Add(graphicsBackend);
 
             simplePanel.Resize += delegate
@@ -2219,6 +2312,8 @@ namespace MoonlightLauncher
             if (simplePanel == null || lowTextureToggle == null || textureStateLabel == null) return;
             int width = simplePanel.ClientSize.Width;
             int inner = Math.Max(250, width - 44);
+            if (profileSelector != null) profileSelector.Width = Math.Max(190, Math.Min(220, width - 395));
+            if (profileDescription != null) profileDescription.Width = Math.Max(300, Math.Min(430, width - 210));
             if (simpleDivider != null)
             {
                 simpleDivider.Left = 22;
@@ -2256,6 +2351,59 @@ namespace MoonlightLauncher
                     graphicsBackend.Width = 128;
                 }
             }
+        }
+
+        private void ApplyQuickProfileSelection()
+        {
+            if (profileSelector == null) return;
+            updatingProfile = true;
+            if (profileSelector.SelectedIndex == 0)
+            {
+                lowTextureToggle.Checked = false;
+                altEnterToggle.Checked = false;
+                graphicsBackend.SelectedIndex = 0;
+                profileDescription.Text = "Balanced clears Moonlight's quick overrides and keeps other settings untouched.";
+            }
+            else if (profileSelector.SelectedIndex == 1)
+            {
+                lowTextureToggle.Checked = true;
+                altEnterToggle.Checked = false;
+                graphicsBackend.SelectedIndex = 0;
+                profileDescription.Text = "Low textures applies the allowlisted texture override at level 1. Roblox may ignore it.";
+            }
+            else
+            {
+                profileDescription.Text = "Custom keeps your switch and renderer choices. Preview the exact keys before applying.";
+            }
+            updatingProfile = false;
+        }
+
+        private void MarkQuickProfileCustom()
+        {
+            if (updatingProfile || profileSelector == null) return;
+            updatingProfile = true;
+            profileSelector.SelectedIndex = 2;
+            profileDescription.Text = "Custom keeps your switch and renderer choices. Preview the exact keys before applying.";
+            updatingProfile = false;
+        }
+
+        private void SelectProfileFromCurrentSettings()
+        {
+            if (profileSelector == null) return;
+            bool lowTextures = lowTextureToggle.Checked;
+            bool custom = altEnterToggle.Checked || graphicsBackend.SelectedIndex != 0;
+            updatingProfile = true;
+            profileSelector.SelectedIndex = custom ? 2 : (lowTextures ? 1 : 0);
+            updatingProfile = false;
+            ApplyQuickProfileDescription();
+        }
+
+        private void ApplyQuickProfileDescription()
+        {
+            if (profileDescription == null || profileSelector == null) return;
+            if (profileSelector.SelectedIndex == 0) profileDescription.Text = "Balanced clears Moonlight's quick overrides and keeps other settings untouched.";
+            else if (profileSelector.SelectedIndex == 1) profileDescription.Text = "Low textures applies the allowlisted texture override at level 1. Roblox may ignore it.";
+            else profileDescription.Text = "Custom keeps your switch and renderer choices. Preview the exact keys before applying.";
         }
 
         private Panel BuildGraphicsTitleBar()
@@ -2474,23 +2622,8 @@ namespace MoonlightLauncher
 
         private void DetectClient()
         {
-            string versionsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Roblox", "Versions");
-            DirectoryInfo newest = null;
-            try
-            {
-                if (Directory.Exists(versionsPath))
-                {
-                    foreach (string path in Directory.GetDirectories(versionsPath, "version-*"))
-                    {
-                        if (!File.Exists(Path.Combine(path, "RobloxPlayerBeta.exe"))) continue;
-                        DirectoryInfo candidate = new DirectoryInfo(path);
-                        if (newest == null || candidate.LastWriteTimeUtc > newest.LastWriteTimeUtc) newest = candidate;
-                    }
-                }
-            }
-            catch { }
-
-            if (newest == null)
+            RobloxClientInfo client = RobloxClientLocator.FindLatest();
+            if (client == null)
             {
                 clientVersionDirectory = null;
                 configFilePath = null;
@@ -2499,9 +2632,9 @@ namespace MoonlightLauncher
                 return;
             }
 
-            clientVersionDirectory = newest.FullName;
-            configFilePath = Path.Combine(clientVersionDirectory, "ClientSettings", "ClientAppSettings.json");
-            clientPathLabel.Text = "Client detected · " + newest.Name + " · local settings only";
+            clientVersionDirectory = client.DirectoryPath;
+            configFilePath = client.ConfigFilePath;
+            clientPathLabel.Text = "Client detected · " + client.VersionName + " · local settings only";
             applyButton.Enabled = true;
         }
 
@@ -2544,6 +2677,7 @@ namespace MoonlightLauncher
                 bool vulkan = settings.TryGetValue("FFlagDebugGraphicsPreferVulkan", out vulkanValue) && Convert.ToString(vulkanValue, CultureInfo.InvariantCulture).Equals("true", StringComparison.OrdinalIgnoreCase);
                 bool openGl = settings.TryGetValue("FFlagDebugGraphicsPreferOpenGL", out openGlValue) && Convert.ToString(openGlValue, CultureInfo.InvariantCulture).Equals("true", StringComparison.OrdinalIgnoreCase);
                 if (graphicsBackend != null) graphicsBackend.SelectedIndex = vulkan ? 1 : (openGl ? 2 : 0);
+                SelectProfileFromCurrentSettings();
             }
             catch (Exception ex)
             {
@@ -2633,6 +2767,7 @@ namespace MoonlightLauncher
                 statusLabel.Text = "Choose at least one override before applying.";
                 return;
             }
+            if (!ConfirmSettingsPreview(changes, removals)) return;
 
             try
             {
@@ -2657,6 +2792,20 @@ namespace MoonlightLauncher
                 statusLabel.ForeColor = Color.FromArgb(235, 190, 190);
                 statusLabel.Text = "Could not apply settings: " + ex.Message;
             }
+        }
+
+        private bool ConfirmSettingsPreview(Dictionary<string, string> changes, List<string> removals)
+        {
+            StringBuilder preview = new StringBuilder();
+            preview.AppendLine(advancedMode ? "Moonlight will apply these selected allowlisted values:" : "Moonlight will change these local quick settings:");
+            List<string> keys = new List<string>(changes.Keys);
+            keys.Sort(StringComparer.Ordinal);
+            foreach (string key in keys) preview.AppendLine("  " + key + " = " + changes[key]);
+            removals.Sort(StringComparer.Ordinal);
+            foreach (string key in removals) preview.AppendLine("  " + key + " → remove override (Roblox default)");
+            preview.AppendLine();
+            preview.Append("Other keys in your settings file are preserved. Continue?");
+            return MessageBox.Show(this, preview.ToString(), "Preview settings", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
         }
 
         private string BackupBasePath()

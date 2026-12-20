@@ -1,0 +1,8 @@
+{
+  "Version": "1.5.0",
+  "Notes": "First-run setup checks and copyable diagnostics; Balanced and Low textures presets with a change preview; reduced-motion and text-size preferences; verified EXE and ZIP updates.",
+  "ExeUrl": "https://github.com/melandroTools/Moonlight-Roblox-launcher/raw/refs/heads/main/downloads/Moonlight-v1.5.0-public.exe",
+  "ExeSha256": "b46efcefb948d228510278fc452219bc147c78b83e0f36461152df4491f3cc8a",
+  "ZipUrl": "https://github.com/melandroTools/Moonlight-Roblox-launcher/raw/refs/heads/main/downloads/Moonlight-1.5.0-public.zip",
+  "ZipSha256": "6a7a673c135e5f1f39926cacfea78fec297340523d73c0687e6d18458e884797"
+}

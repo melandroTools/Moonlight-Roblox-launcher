@@ -18,6 +18,11 @@ Moonlight is an unofficial Windows launcher utility built with Windows Forms. It
 - Links to Roblox's [graphics quality guide](https://en.help.roblox.com/hc/en-us/articles/203314310-Graphics-Quality) for the in-experience graphics slider.
 - Logs startup exceptions locally to `%TEMP%\Moonlight-startup.log` and shows an error dialog.
 
+## Downloads
+
+- [Download Moonlight v1.4.0 for Windows](https://github.com/melandroTools/Moonlight-Roblox-launcher/raw/refs/heads/main/downloads/Moonlight-v1.4.0-public.exe)
+- [Download the Moonlight v1.4.0 ZIP](https://github.com/melandroTools/Moonlight-Roblox-launcher/raw/refs/heads/main/downloads/Moonlight-1.4.0-public.zip)
+
 ## Run
 
 For the personalized local copy, double-click `Moonlight-v1.4.0.exe`. For the public build, use `Moonlight-v1.4.0-public.exe`; it shows the owner badge with a crescent fallback instead of the personal photo.
@@ -37,4 +42,3 @@ This source build uses the crescent fallback badge. The private personalized bui
 The source and executable include a Melandro copyright notice and company metadata. A watermark or metadata records attribution but cannot prevent copying or reverse engineering. The repository is public, so anyone can view or copy its contents; the notice does not replace copyright enforcement. The executable is not code-signed, so Windows may show a SmartScreen warning when downloaded from the internet.
 
 Moonlight is an unofficial community utility, not affiliated with or endorsed by Roblox Corporation. Roblox names and marks belong to their respective owners. Roblox lists Linux as unsupported; Moonlight does not provide a Linux compatibility workaround.
-

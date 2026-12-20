@@ -384,7 +384,7 @@ namespace MoonlightLauncher
             copyButton.Click += delegate { if (validPlaceId.Length > 0) CopyExperienceLink(validPlaceId); };
             launchCard.Controls.Add(copyButton);
 
-            graphicsButton = CreateButton("Graphics & Flags", ButtonKind.Secondary);
+            graphicsButton = CreateButton("Graphics & FastFlags", ButtonKind.Secondary);
             graphicsButton.Location = new Point(376, 220);
             graphicsButton.Size = new Size(150, 42);
             graphicsButton.Click += delegate
@@ -1303,17 +1303,17 @@ namespace MoonlightLauncher
             intro.Dock = DockStyle.Fill;
             intro.BackColor = Color.Transparent;
 
-            Label eyebrow = MakeGraphicsLabel("MOONLIGHT  /  GRAPHICS", 8F, FontStyle.Bold, Theme.AccentDeep);
+            Label eyebrow = MakeGraphicsLabel("☾  Graphics settings", 8F, FontStyle.Bold, Theme.AccentDeep);
             eyebrow.Location = new Point(0, 0);
             eyebrow.Size = new Size(360, 18);
             intro.Controls.Add(eyebrow);
 
-            Label title = MakeGraphicsLabel("Graphics & allowed FastFlags", 20F, FontStyle.Bold, Theme.Text);
+            Label title = MakeGraphicsLabel("Graphics and client settings", 20F, FontStyle.Bold, Theme.Text);
             title.Location = new Point(0, 20);
             title.Size = new Size(560, 32);
             intro.Controls.Add(title);
 
-            Label blurb = MakeGraphicsLabel("Only Roblox's published local-client allowlist is editable here. Leave a value unchanged to keep Roblox's current setting.", 8F, FontStyle.Regular, Theme.Muted);
+            Label blurb = MakeGraphicsLabel("Only Roblox's published local FastFlag allowlist is editable. Choose “Unchanged” or leave numbers blank to keep current values.", 8F, FontStyle.Regular, Theme.Muted);
             blurb.Location = new Point(1, 57);
             blurb.Size = new Size(820, 22);
             intro.Controls.Add(blurb);
@@ -1335,7 +1335,7 @@ namespace MoonlightLauncher
             {
                 if (definition.Section != lastSection)
                 {
-                    Label section = MakeGraphicsLabel(definition.Section.ToUpperInvariant(), 7.5F, FontStyle.Bold, Theme.AccentDeep);
+                    Label section = MakeGraphicsLabel(definition.Section, 7.5F, FontStyle.Bold, Theme.AccentDeep);
                     section.Height = 24;
                     section.Margin = new Padding(2, 5, 0, 0);
                     section.Width = 800;

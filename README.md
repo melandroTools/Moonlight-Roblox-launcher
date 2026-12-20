@@ -10,7 +10,7 @@ Moonlight is an unofficial Windows launcher utility built with Windows Forms. It
 - Opens `https://www.roblox.com/login` in the default browser for sign-in.
 - Saves favorites and recent experience IDs locally in `%LOCALAPPDATA%\MoonlightLauncher`.
 - Uses a black, gray, and white moon theme with animated stars and hover states, plus a **© 2026 Melandro** watermark.
-- Provides **Graphics & Flags** to view and edit only the local FastFlags on Roblox's published allowlist. The editor has no custom flag-name field and does not patch Roblox files, assets, or memory. Roblox may ignore settings or change its allowlist; see the [official FastFlag allowlist](https://devforum.roblox.com/t/allowlist-for-local-client-configuration-via-fast-flags/3966569/).
+- Provides **Graphics & FastFlags** to view and edit only the local FastFlags on Roblox's published allowlist. The editor has no custom flag-name field and does not patch Roblox files, assets, or memory. Roblox may ignore settings or change its allowlist; see the [official FastFlag allowlist](https://devforum.roblox.com/t/allowlist-for-local-client-configuration-via-fast-flags/3966569/).
 - Makes a one-time copy of the current local settings before applying changes and provides **Restore backup**. Roblox must be closed to apply or restore settings. Changes take effect the next time the official desktop client starts.
 - Links to Roblox's [graphics quality guide](https://en.help.roblox.com/hc/en-us/articles/203314310-Graphics-Quality) for the in-experience graphics slider.
 - Logs startup exceptions locally to `%TEMP%\Moonlight-startup.log` and shows an error dialog.

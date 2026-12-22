@@ -970,6 +970,14 @@ namespace MoonlightLauncher
             using (GraphicsPath path = Glass.RoundRect(bounds, Math.Min(16, Height / 2)))
             {
                 using (SolidBrush fill = new SolidBrush(Color.FromArgb(13, 17, 32))) g.FillPath(fill, path);
+                if (focused)
+                {
+                    // soft outer glow under the rim so the active field reads at a glance
+                    GraphicsState state = g.Save();
+                    g.SetClip(path, CombineMode.Intersect);
+                    using (Pen halo = new Pen(Color.FromArgb(60, Theme.A1), 6F)) g.DrawPath(halo, path);
+                    g.Restore(state);
+                }
                 using (Pen rim = new Pen(focused ? Color.FromArgb(230, Theme.A1) : Color.FromArgb(80, 255, 255, 255), focused ? 1.6F : 1F)) g.DrawPath(rim, path);
             }
         }

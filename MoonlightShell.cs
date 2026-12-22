@@ -333,6 +333,7 @@ namespace MoonlightLauncher
                 return;
             }
             if (e.Control && e.KeyCode == Keys.T) { Extras.ToggleOnTop(this); e.Handled = true; e.SuppressKeyPress = true; return; }
+            if (e.KeyCode == Keys.F5) { RefreshAll(); SetStatus("Refreshed.", StatusKind.Info); e.Handled = true; e.SuppressKeyPress = true; return; }
             if (e.Control && e.KeyCode >= Keys.D1 && e.KeyCode <= Keys.D7)
             {
                 Navigate(e.KeyCode - Keys.D1);

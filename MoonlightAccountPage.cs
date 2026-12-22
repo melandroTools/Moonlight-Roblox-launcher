@@ -267,10 +267,10 @@ namespace MoonlightLauncher
             connectBody.SetBounds(28, 56, w - 56, 78);
             clientField.SetBounds(28, 142, w - 56, 42);
             redirectField.SetBounds(28, 194, w - 56 - 90, 42);
-            copyRedirect.Location = new Point(w - 28 - 80, 194);
+            copyRedirect.SetBounds(w - 28 - 84, 194, 84, 42);
             signInButton.Location = new Point(28, 252);
             cancelButton.Location = new Point(signInButton.Right + 10, 252);
-            creatorHubButton.Location = new Point(w - 28 - creatorHubButton.Width, 252);
+            creatorHubButton.Location = new Point(w - 28 - 170, 252);
             steps.SetBounds(28, 314, w - 56, Math.Max(60, accountCard.Height - 326));
             // signed in
             avatar.Location = new Point(28, 26);

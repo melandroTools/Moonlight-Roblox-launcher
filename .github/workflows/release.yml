@@ -1,0 +1,22 @@
+name: Dev release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: pwsh
+        run: |
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize+ /codepage:65001 /out:Moonlight.exe /win32icon:Moonlight.ico /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Core.dll /reference:System.Web.Extensions.dll /reference:System.Security.dll (Get-ChildItem Moonlight*.cs).Name
+          if ($LASTEXITCODE) { exit 1 }
+          (Get-FileHash Moonlight.exe).Hash | Set-Content Moonlight.exe.sha256
+      - name: Publish pre-release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME Moonlight.exe Moonlight.exe.sha256 --prerelease --title "Moonlight $env:GITHUB_REF_NAME (dev build)" --notes-file RELEASE_NOTES.md

@@ -1,132 +1,79 @@
+// Copyright (c) 2026 Melandro. All rights reserved.
+// Moonlight is an unofficial launcher utility. It opens Roblox's official website
+// and only writes the officially allowlisted local client settings when requested.
 using System;
-using System.Diagnostics;
 using System.IO;
-using System.Linq;
+using System.Reflection;
+using System.Windows.Forms;
+
+[assembly: AssemblyTitle("Moonlight")]
+[assembly: AssemblyDescription("Unofficial Roblox launcher and settings utility")]
+[assembly: AssemblyCompany("Melandro")]
+[assembly: AssemblyProduct("Moonlight")]
+[assembly: AssemblyCopyright("Copyright © 2026 Melandro")]
+[assembly: AssemblyVersion("2.2.0.0")]
+[assembly: AssemblyFileVersion("2.2.0.0")]
 
 namespace MoonlightLauncher
 {
-    class Program
+    internal static class Program
     {
-        static void Main(string[] args)
+        [STAThread]
+        private static void Main()
         {
-            Console.Title = "Moonlight Roblox Launcher v1.5.0";
-            Console.ForegroundColor = ConsoleColor.Cyan;
-            Console.WriteLine("==========================================");
-            Console.WriteLine("      MOONLIGHT ROBLOX LAUNCHER v1.5      ");
-            Console.WriteLine("==========================================");
-            Console.ResetColor();
-
-            while (true)
+            AppPreferences.Load();
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            Application.ThreadException += delegate(object sender, System.Threading.ThreadExceptionEventArgs args)
             {
-                Console.WriteLine("\nChoose an option:");
-                Console.WriteLine("1. Launch Roblox");
-                Console.WriteLine("2. Open Roblox Versions Folder");
-                Console.WriteLine("3. Check Roblox Installation Status");
-                Console.WriteLine("4. Exit");
-                Console.Write("\nEnter choice (1-4): ");
+                Diagnostics.ShowException("Moonlight error", args.Exception);
+            };
+            AppDomain.CurrentDomain.UnhandledException += delegate(object sender, UnhandledExceptionEventArgs args)
+            {
+                Diagnostics.Write("Unhandled exception: " + args.ExceptionObject);
+            };
+            try
+            {
+                Application.EnableVisualStyles();
+                Application.SetCompatibleTextRenderingDefault(false);
+                MainForm form = new MainForm();
+                form.Shown += delegate { DevNotice.Show(form); };
+                Extras.StartSessionTimer(form);
+                Application.Run(form);
+            }
+            catch (Exception ex)
+            {
+                Diagnostics.ShowException("Moonlight could not start", ex);
+            }
+        }
+    }
 
-                string choice = Console.ReadLine();
+    internal static class Diagnostics
+    {
+        private static readonly string LogPath = Path.Combine(Path.GetTempPath(), "Moonlight-startup.log");
 
-                switch (choice)
+        public static void Write(string line)
+        {
+            try { File.AppendAllText(LogPath, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") + "  " + line + Environment.NewLine); }
+            catch { }
+        }
+
+        public static void ShowException(string title, Exception ex)
+        {
+            Write(title + ": " + ex);
+            string details = "Moonlight " + Assembly.GetExecutingAssembly().GetName().Version + Environment.NewLine + ex + Environment.NewLine + "Log: " + LogPath;
+            DialogResult result = MessageBox.Show(
+                "Moonlight hit an error. Details were saved locally to the temporary log.\r\n\r\n" + ex.Message +
+                "\r\n\r\nChoose Yes to copy the full error details (they may include local file paths).",
+                title, MessageBoxButtons.YesNo, MessageBoxIcon.Error);
+            if (result == DialogResult.Yes)
+            {
+                try
                 {
-                    case "1":
-                        LaunchRoblox();
-                        break;
-                    case "2":
-                        OpenVersionsFolder();
-                        break;
-                    case "3":
-                        CheckInstallation();
-                        break;
-                    case "4":
-                        Console.WriteLine("Closing Moonlight...");
-                        return;
-                    default:
-                        Console.ForegroundColor = ConsoleColor.Yellow;
-                        Console.WriteLine("Invalid option. Please enter 1, 2, 3, or 4.");
-                        Console.ResetColor();
-                        break;
+                    Clipboard.SetText(details);
+                    MessageBox.Show("Error details copied. Paste them into your support message when you're ready.", "Moonlight", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
+                catch { MessageBox.Show("Windows could not access the clipboard. The full details remain in " + LogPath, "Moonlight", MessageBoxButtons.OK, MessageBoxIcon.Information); }
             }
-        }
-
-        static string GetLatestRobloxExecutable()
-        {
-            string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            string versionsPath = Path.Combine(localAppData, "Roblox", "Versions");
-
-            if (!Directory.Exists(versionsPath))
-                return null;
-
-            var versionDirs = Directory.GetDirectories(versionsPath, "version-*")
-                                       .OrderByDescending(Directory.GetLastWriteTime);
-
-            foreach (var dir in versionDirs)
-            {
-                string exePath = Path.Combine(dir, "RobloxPlayerBeta.exe");
-                if (File.Exists(exePath))
-                    return exePath;
-            }
-
-            return null;
-        }
-
-        static void LaunchRoblox()
-        {
-            Console.WriteLine("\nSearching for RobloxPlayerBeta.exe...");
-            string exePath = GetLatestRobloxExecutable();
-
-            if (exePath != null)
-            {
-                Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine($"Found: {exePath}");
-                Console.WriteLine("Launching Roblox...");
-                Console.ResetColor();
-
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = exePath,
-                    UseShellExecute = true
-                });
-            }
-            else
-            {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("Roblox installation not found in AppData\\Local\\Roblox\\Versions.");
-                Console.ResetColor();
-            }
-        }
-
-        static void OpenVersionsFolder()
-        {
-            string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            string versionsPath = Path.Combine(localAppData, "Roblox", "Versions");
-
-            if (Directory.Exists(versionsPath))
-            {
-                Process.Start("explorer.exe", versionsPath);
-                Console.WriteLine("Opened Roblox Versions folder.");
-            }
-            else
-            {
-                Console.WriteLine("Roblox Versions folder not found.");
-            }
-        }
-
-        static void CheckInstallation()
-        {
-            string exePath = GetLatestRobloxExecutable();
-            if (exePath != null)
-            {
-                Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine($"\n[OK] Roblox is installed at:\n{exePath}");
-            }
-            else
-            {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("\n[MISSING] RobloxPlayerBeta.exe could not be found.");
-            }
-            Console.ResetColor();
         }
     }
 }

@@ -1,47 +1,55 @@
 # Moonlight for Windows
 
-Version 1.5.0 adds a first-run setup check, copyable diagnostics, graphics presets with a change preview, reduced-motion and text-size preferences, and an update checker that verifies downloads with SHA-256.
+Version 2.2 **dev build**.
 
-Moonlight is an unofficial Windows launcher utility built with Windows Forms. It opens Roblox's official website for account sign-in and experience pages. It does not read the installed Roblox client's cookies or session tokens and does not request or store passwords.
+> Got this from someone unknown? Message Melandro on GitHub and download only from https://github.com/melandroTools/Moonlight-Roblox-launcher. Please do not share pirated copies.
 
-## Features
+Moonlight is an unofficial Windows launcher utility for Roblox experiences, built with Windows Forms on .NET Framework 4.x. It is not affiliated with or endorsed by Roblox Corporation.
 
-- Accepts a Roblox place ID or a direct `roblox.com/games/...` link and opens the official experience page.
-- Opens `https://www.roblox.com/login` in the default browser for sign-in. In-app account linking requires a registered Roblox OAuth client ID, which is not configured in this build.
-- Saves favorites and recent experience IDs locally in `%LOCALAPPDATA%\MoonlightLauncher`.
-- Opens the Control Center on first run with local Roblox install, settings JSON, and backup checks. Reports omit credentials and full local paths; crash details can be copied only when requested.
-- Opens with an animated starfield intro, orbiting moon illustration, a founder badge, and a **© 2026 Melandro** watermark.
-- Graphics Studio has **Balanced**, **Low textures**, and **Custom** presets, a preview before applying, quick switches for Alt+Enter and the graphics backend, and a one-click restore. Advanced boolean settings use visible **Auto / On / Off** segments; numeric settings remain editable.
-- Stores reduced-motion and text-size preferences locally. These take effect after restarting Moonlight.
-- Checks a repository-hosted update manifest on request, shows release notes, and verifies EXE/ZIP downloads against SHA-256 before keeping them. Moonlight never runs an update automatically.
-- Uses only Roblox's published local-client FastFlag allowlist. Roblox can ignore local overrides or change its allowlist; see the [official FastFlag allowlist](https://devforum.roblox.com/t/allowlist-for-local-client-configuration-via-fast-flags/3966569/).
-- The private local build embeds the cropped founder photo in its EXE and ZIP. The public source/build uses a crescent fallback so the personal image stays out of GitHub unless Melandro explicitly wants it public.
-- Backs up existing local settings before applying changes and provides **Restore original**. Close Roblox before applying or restoring settings; restart it for changes to take effect.
-- Links to Roblox's [graphics quality guide](https://en.help.roblox.com/hc/en-us/articles/203314310-Graphics-Quality) for the in-experience graphics slider.
-- Logs startup exceptions locally to `%TEMP%\Moonlight-startup.log` and offers to copy the full error report.
+## What's new in 2.0
 
-## Downloads
+- **Liquid-glass UI.** A drifting aurora backdrop feeds frosted glass panes with a specular rim, an animated rim glint, a cursor spotlight, button ripples, aurora ribbons, shooting stars and a real moon-phase widget.
+- **Six accent themes** (Aurora, Ocean, Sunset, Lagoon, Rose, Mono), glass intensity, window opacity and text size.
+- **Command palette (Ctrl+K).** Jump to any page, apply or restore FastFlags, change accent, toggle effects, or play a favorite or recent place.
+- **Official account connection.** The Account page signs you in through Roblox's own OAuth 2.0 (authorization code + PKCE) in your browser. It shows your avatar, name, join date and friend/follower counts, has a public player lookup, and quick links. A sidebar chip shows who is connected.
+- **Tabbed Settings.** Appearance, Effects, Behavior (start page, Enter-key play mode, clipboard link detection, close after launch, confirm before apply, update check at launch) and Tools.
+- **Library and Graphics.** Favorites with rename, recents, graphics presets and a searchable FastFlag editor with import, export and named profiles.
+- Shortcuts: Ctrl+1..6 switch pages, Ctrl+K opens the palette.
 
-- [Download Moonlight v1.5.0 for Windows](https://github.com/melandroTools/Moonlight-Roblox-launcher/raw/refs/heads/main/downloads/Moonlight-v1.5.0-public.exe)
-- [Download the Moonlight v1.5.0 ZIP](https://github.com/melandroTools/Moonlight-Roblox-launcher/raw/refs/heads/main/downloads/Moonlight-1.5.0-public.zip)
+## New in 2.2
 
-## Run
+Ctrl+T keeps the window on top. The title shows how long Roblox has been running. Ctrl+K adds: open Roblox logs, open Moonlight data, back up data to the Desktop, copy PC info.
 
-For the personalized local copy, double-click `Moonlight-v1.5.0.exe`. For the public build, use `Moonlight-v1.5.0-public.exe`; it shows the owner badge with a crescent fallback instead of the personal photo.
+## Account connection and privacy
+
+Moonlight connects to Roblox only through the official OAuth flow:
+
+1. In [Creator Hub](https://create.roblox.com/dashboard/credentials) create an OAuth 2.0 app as a **public client** (no secret). Roblox may require an ID-verified account to register apps.
+2. Add the redirect URI shown on the Account page (`http://localhost:53682/callback`) and the scopes `openid` and `profile`.
+3. Paste the numeric client ID into the Account page and click **Sign in with Roblox**.
+
+You sign in on roblox.com in your own browser. Moonlight never sees your password and never reads cookies, `.ROBLOSECURITY`, session tokens or the Roblox client's files. Access and refresh tokens are encrypted with Windows DPAPI for your user account only, and are revoked with Roblox when you sign out. The public profile lookups use Roblox's public APIs over HTTPS to a fixed host allowlist.
+
+Note: this build's sign-in could not be tested against Roblox itself. If Roblox does not accept a `localhost` redirect for your app, sign-in will report an error and the rest of Moonlight keeps working.
+
+## Graphics and FastFlags
+
+Moonlight edits only the 18 keys on Roblox's published local-client FastFlag allowlist ([official list](https://devforum.roblox.com/t/allowlist-for-local-client-configuration-via-fast-flags/3966569/)). Every apply shows a preview, backs up the original file first, and writes atomically. **Restore original** brings the backup back. Close Roblox before applying; settings take effect on the next launch. Roblox can ignore local overrides or change its allowlist.
 
 ## Build from source
 
-Open a Windows Developer Command Prompt or PowerShell with the .NET Framework 4.x compiler available, then run:
+Easiest: unzip the source and double-click **build.bat**. It uses the .NET Framework 4.x `csc.exe` that ships with Windows and makes `Moonlight.exe`.
+
+Or by hand in PowerShell:
 
 ```powershell
-& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize+ /out:Moonlight.exe /win32icon:Moonlight.ico /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Core.dll /reference:System.Web.Extensions.dll Moonlight.cs MoonlightControlCenter.cs
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize+ /out:Moonlight.exe /win32icon:Moonlight.ico /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Core.dll /reference:System.Web.Extensions.dll /reference:System.Security.dll (Get-ChildItem Moonlight*.cs).Name
 ```
 
-This source build uses the crescent fallback badge. The private personalized build adds `/resource:MoonlightFounder.jpg,MoonlightLauncher.FounderAvatar.jpg` to embed the cropped image.
+The source is C# 5 compatible. The public build uses a crescent fallback for the owner badge; add `/resource:MoonlightFounder.jpg,MoonlightLauncher.FounderAvatar.jpg` to embed a portrait in a private build.
 
-## Ownership and distribution
+Settings are stored in `%LOCALAPPDATA%\MoonlightLauncher`. Startup errors are logged to `%TEMP%\Moonlight-startup.log`.
 
-The source and executable include a Melandro copyright notice and company metadata. A watermark or metadata records attribution but cannot prevent copying or reverse engineering. The repository is public, so anyone can view or copy its contents; the notice does not replace copyright enforcement. The executable is not code-signed, so Windows may show a SmartScreen warning when downloaded from the internet.
+## Ownership
 
-Moonlight is an unofficial community utility, not affiliated with or endorsed by Roblox Corporation. Roblox names and marks belong to their respective owners. Roblox lists Linux as unsupported; Moonlight does not provide a Linux compatibility workaround.
-
+Moonlight source and executable carry a **© 2026 Melandro** notice. The executable is not code-signed, so Windows SmartScreen may warn when it is downloaded. Roblox names and marks belong to their respective owners.

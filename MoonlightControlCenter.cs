@@ -15,85 +15,6 @@ using System.Windows.Forms;
 
 namespace MoonlightLauncher
 {
-    internal static class AppPreferences
-    {
-        private sealed class PreferenceRecord
-        {
-            public bool ReducedMotion;
-            public float TextScale = 1F;
-            public bool FirstRunCheckShown;
-        }
-
-        private static readonly string PreferencesPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "MoonlightLauncher", "preferences.json");
-
-        public static bool ReducedMotion { get; set; }
-        public static float TextScale { get; set; }
-        public static bool FirstRunCheckShown { get; set; }
-
-        static AppPreferences()
-        {
-            TextScale = 1F;
-        }
-
-        public static void Load()
-        {
-            if (!File.Exists(PreferencesPath)) return;
-            try
-            {
-                JavaScriptSerializer serializer = new JavaScriptSerializer();
-                PreferenceRecord record = serializer.Deserialize<PreferenceRecord>(File.ReadAllText(PreferencesPath, Encoding.UTF8));
-                if (record == null) return;
-                ReducedMotion = record.ReducedMotion;
-                TextScale = record.TextScale < 0.85F || record.TextScale > 1.15F ? 1F : record.TextScale;
-                FirstRunCheckShown = record.FirstRunCheckShown;
-            }
-            catch (Exception ex)
-            {
-                Diagnostics.Write("Could not read preferences: " + ex);
-                ReducedMotion = false;
-                TextScale = 1F;
-                FirstRunCheckShown = false;
-            }
-        }
-
-        public static void Save()
-        {
-            try
-            {
-                string folder = Path.GetDirectoryName(PreferencesPath);
-                Directory.CreateDirectory(folder);
-                PreferenceRecord record = new PreferenceRecord
-                {
-                    ReducedMotion = ReducedMotion,
-                    TextScale = TextScale,
-                    FirstRunCheckShown = FirstRunCheckShown
-                };
-                JavaScriptSerializer serializer = new JavaScriptSerializer();
-                File.WriteAllText(PreferencesPath, serializer.Serialize(record), new UTF8Encoding(false));
-            }
-            catch (Exception ex) { Diagnostics.Write("Could not save preferences: " + ex); }
-        }
-
-        public static void ApplyTextScale(Control root)
-        {
-            if (root == null || Math.Abs(TextScale - 1F) < 0.01F) return;
-            ApplyTextScaleRecursive(root);
-        }
-
-        private static void ApplyTextScaleRecursive(Control control)
-        {
-            try
-            {
-                Font current = control.Font;
-                control.Font = new Font(current.FontFamily, Math.Max(6F, current.Size * TextScale), current.Style, GraphicsUnit.Point);
-            }
-            catch { }
-            foreach (Control child in control.Controls) ApplyTextScaleRecursive(child);
-        }
-    }
-
     internal sealed class RobloxClientInfo
     {
         public string DirectoryPath;
@@ -188,7 +109,7 @@ namespace MoonlightLauncher
             items.Add(new DiagnosticItem("Settings backup", backupCount > 0 ? "READY" : "NOTE",
                 backupCount > 0 ? "A restore point is available." : "Moonlight creates a local restore point before the first settings change."));
             items.Add(new DiagnosticItem("Account sign-in", "INFO", "Sign-in opens Roblox in your browser. Moonlight does not read passwords, cookies, or session tokens."));
-            items.Add(new DiagnosticItem("Account linking", "INFO", "In-app linking needs a registered Roblox OAuth client ID; none is configured in this build."));
+            items.Add(new DiagnosticItem("Account linking", "INFO", "Connect your account on the Account page. It uses Roblox official OAuth and needs a free OAuth client ID."));
             return items;
         }
 
@@ -220,7 +141,7 @@ namespace MoonlightLauncher
 
     internal sealed class ControlCenterForm : Form
     {
-        private const string ManifestUrl = "https://raw.githubusercontent.com/melandroTools/Moonlight-Roblox-launcher/main/updates/latest.json";
+        internal const string ManifestUrl = "https://raw.githubusercontent.com/melandroTools/Moonlight-Roblox-launcher/main/updates/latest.json";
         private readonly TextBox reportBox;
         private readonly Label checkStatus;
         private readonly Label preferenceStatus;
@@ -345,7 +266,7 @@ namespace MoonlightLauncher
             accountTitle.Location = new Point(18, 13);
             accountTitle.Size = new Size(260, 24);
             accountCard.Controls.Add(accountTitle);
-            Label accountDescription = MakeLabel("Sign-in stays on roblox.com. Moonlight does not inspect browser sessions. In-app linking can be enabled after an OAuth client ID is registered.", 8F, FontStyle.Regular, Theme.Muted);
+            Label accountDescription = MakeLabel("Sign-in stays on roblox.com. Moonlight never reads cookies or browser sessions. Connect on the Account page with Roblox official OAuth.", 8F, FontStyle.Regular, Theme.Muted);
             accountDescription.Location = new Point(20, 45);
             accountDescription.Size = new Size(610, 40);
             accountDescription.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
@@ -469,7 +390,7 @@ namespace MoonlightLauncher
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 Rectangle bounds = new Rectangle(0, 0, Math.Max(1, card.Width - 1), Math.Max(1, card.Height - 1));
-                using (GraphicsPath shape = MoonForm.RoundedRectangle(bounds, 14))
+                using (GraphicsPath shape = Glass.RoundRect(bounds, 14))
                 using (LinearGradientBrush fill = new LinearGradientBrush(bounds, Color.FromArgb(18, 26, 38), Theme.Card, 75F))
                 using (Pen edge = new Pen(Theme.Border))
                 {

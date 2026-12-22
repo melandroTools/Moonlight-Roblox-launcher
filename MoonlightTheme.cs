@@ -531,7 +531,8 @@ namespace MoonlightLauncher
 
         protected override void OnPaintBackground(PaintEventArgs e)
         {
-            base.OnPaintBackground(e);
+            // Deliberately no Clear() here: the card paints its own glass in OnPaint and
+            // child controls render above it. A solid fill would cover earlier siblings.
         }
 
         protected override void OnPaint(PaintEventArgs e)

@@ -234,6 +234,7 @@ namespace MoonlightLauncher
                 linksCard.Controls.Add(b);
             }
 
+
             Resize += delegate { LayoutPage(); };
         }
 
@@ -287,20 +288,31 @@ namespace MoonlightLauncher
             // lookup
             int lw = lookupCard.Width;
             lookupTitle.SetBounds(22, 16, lw - 44, 24);
-            lookupField.SetBounds(20, 50, lw - 40 - 110, 42);
-            lookupButton.Location = new Point(lw - 20 - 100, 50);
+            lookupField.SetBounds(20, 50, Math.Max(120, lw - 40 - 118), 42);
+            lookupButton.Location = new Point(lw - 20 - 104, 50);
             lookupAvatar.Location = new Point(20, 106);
             lookupName.SetBounds(116, 112, lw - 136, 26);
             lookupMeta.SetBounds(118, 140, lw - 136, 20);
             lookupCounts.SetBounds(118, 162, lw - 136, 20);
-            lookupOpen.Location = new Point(118, 190);
+            lookupOpen.Location = new Point(118, Math.Min(190, lookupCard.Height - 52));
 
-            // links
+            // links: the title keeps its own band above the grid; buttons are clamped
+            // below it so a short card can never paint a button over the heading.
             linksTitle.SetBounds(22, 16, linksCard.Width - 44, 24);
             int columns = 2;
             int bw = (linksCard.Width - 40 - 10) / columns;
+            int rowHeight = 46;
+            int linkTop = Math.Max(52, linksTitle.Bottom + 6);
+            int available = Math.Max(rowHeight, linksCard.Height - linkTop - 12);
+            int maxRows = Math.Max(1, available / rowHeight);
             for (int i = 0; i < linkButtons.Count; i++)
-                linkButtons[i].SetBounds(20 + (i % columns) * (bw + 10), 52 + (i / columns) * 46, bw, 38);
+            {
+                int column = i % columns;
+                int row = i / columns;
+                linkButtons[i].SetBounds(20 + column * (bw + 10), linkTop + row * rowHeight, bw, 38);
+                linkButtons[i].Visible = row < maxRows;
+            }
+
         }
 
         public override void OnShown()

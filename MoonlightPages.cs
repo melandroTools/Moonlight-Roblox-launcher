@@ -178,7 +178,7 @@ namespace MoonlightLauncher
             for (int i = 0; i < tiles.Length; i++) tiles[i].SetBounds(i * (tileWidth + gap), 214, tileWidth, 92);
 
             int listTop = 318;
-            int listHeight = Math.Max(150, h - listTop);
+            int listHeight = Math.Max(120, h - listTop);
             int half = (w - gap) / 2;
             recentCard.SetBounds(0, listTop, half, listHeight);
             favoritesCard.SetBounds(half + gap, listTop, w - half - gap, listHeight);

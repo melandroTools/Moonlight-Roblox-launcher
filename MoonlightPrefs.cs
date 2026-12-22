@@ -85,7 +85,7 @@ namespace MoonlightLauncher
             StarDensity = Clamp(r.StarDensity, 0, 2);
             BackdropSpeed = Clamp(r.BackdropSpeed, 0, 2);
             WindowOpacity = Clamp(r.WindowOpacity, 0, 2);
-            StartPage = Clamp(r.StartPage, 0, 4);
+            StartPage = Clamp(r.StartPage, 0, 5);
             PlayInApp = r.PlayInApp;
             CloseAfterLaunch = r.CloseAfterLaunch;
             ClipboardDetect = r.ClipboardDetect;

@@ -116,11 +116,8 @@ namespace MoonlightLauncher
             hero.Controls.Add(copyButton);
             hero.Controls.Add(saveButton);
 
-            clientTile = NewTile("Roblox client");
-            overridesTile = NewTile("FastFlag overrides");
-            runningTile = NewTile("Roblox status");
-            backupTile = NewTile("Restore point");
-
+            // Added before the hero so the hero sits on top in z-order; the list
+            // cards must never cover the hero buttons or the stat tiles.
             recentCard = new GlassCard();
             recentCard.Radius = 22;
             Controls.Add(recentCard);
@@ -135,6 +132,18 @@ namespace MoonlightLauncher
             recentCard.Controls.Add(recentHost);
             favoritesHost = new RowHost();
             favoritesCard.Controls.Add(favoritesHost);
+
+            // The stat tiles are added after the two list cards, so lift them above
+            // the cards in z-order; otherwise the cards cover the tiles and clip the hero.
+            clientTile = NewTile("Roblox client");
+            overridesTile = NewTile("FastFlag overrides");
+            runningTile = NewTile("Roblox status");
+            backupTile = NewTile("Restore point");
+            // Pull the tiles back under the hero.
+            Controls.SetChildIndex(clientTile, 1);
+            Controls.SetChildIndex(overridesTile, 2);
+            Controls.SetChildIndex(runningTile, 3);
+            Controls.SetChildIndex(backupTile, 4);
 
             Shell.Games.Changed += delegate { if (Visible) FillLists(); };
             Resize += delegate { LayoutPage(); };

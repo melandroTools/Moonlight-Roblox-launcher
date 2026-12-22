@@ -204,13 +204,13 @@ namespace MoonlightLauncher
             brand.SetBounds(74, 24, 140, 26);
             brand.MouseDown += DragWindow;
             sidebar.Controls.Add(brand);
-            brandSub = Ui.Label("DEV BUILD  ·  2.2", 7.5F, FontStyle.Bold, Theme.Accent);
+            brandSub = Ui.Label("DEV BUILD  ·  2.3", 7.5F, FontStyle.Bold, Theme.Accent);
             brandSub.SetBounds(75, 50, 140, 16);
             brandSub.MouseDown += DragWindow;
             sidebar.Controls.Add(brandSub);
 
-            string[] names = new string[] { "Home", "Library", "Graphics", "FastFlags", "Account", "Settings" };
-            NavIcon[] icons = new NavIcon[] { NavIcon.Home, NavIcon.Library, NavIcon.Graphics, NavIcon.Flags, NavIcon.Account, NavIcon.Settings };
+            string[] names = new string[] { "Home", "Library", "Graphics", "FastFlags", "Account", "Pulse", "Settings" };
+            NavIcon[] icons = new NavIcon[] { NavIcon.Home, NavIcon.Library, NavIcon.Graphics, NavIcon.Flags, NavIcon.Account, NavIcon.Pulse, NavIcon.Settings };
             for (int i = 0; i < names.Length; i++)
             {
                 NavButton button = new NavButton(names[i], icons[i]);
@@ -267,6 +267,7 @@ namespace MoonlightLauncher
             pages.Add(new GraphicsPage(this));
             pages.Add(new FlagsPage(this));
             pages.Add(new AccountPage(this));
+            pages.Add(new PulsePage(this));
             pages.Add(new SettingsPage(this));
             foreach (PageBase page in pages) Controls.Add(page);
         }
@@ -279,7 +280,7 @@ namespace MoonlightLauncher
             sidebar.SetBounds(Edge, Edge, SidebarWidth, h - Edge * 2);
             owner.SetBounds(14, sidebar.Height - 54 - 40, SidebarWidth - 28, 54);
             moonDisc.SetBounds(10, sidebar.Height - 54 - 40 - 122, SidebarWidth - 20, 112);
-            accountChip.SetBounds(14, 96 + 6 * 50 + 12, SidebarWidth - 28, 54);
+            accountChip.SetBounds(14, 96 + 7 * 50 + 12, SidebarWidth - 28, 54);
             moonDisc.Visible = AppPreferences.MoonPhase && sidebar.Height >= 690;
             versionLabel.SetBounds(6, sidebar.Height - 34, SidebarWidth - 12, 20);
             int contentLeft = Edge + SidebarWidth + 14;
@@ -332,7 +333,7 @@ namespace MoonlightLauncher
                 return;
             }
             if (e.Control && e.KeyCode == Keys.T) { Extras.ToggleOnTop(this); e.Handled = true; e.SuppressKeyPress = true; return; }
-            if (e.Control && e.KeyCode >= Keys.D1 && e.KeyCode <= Keys.D6)
+            if (e.Control && e.KeyCode >= Keys.D1 && e.KeyCode <= Keys.D7)
             {
                 Navigate(e.KeyCode - Keys.D1);
                 e.Handled = true;
@@ -712,8 +713,8 @@ namespace MoonlightLauncher
         private List<PaletteCommand> BuildCommands()
         {
             List<PaletteCommand> list = new List<PaletteCommand>();
-            string[] names = new string[] { "Home", "Library", "Graphics", "FastFlags", "Account", "Settings" };
-            string[] hints = new string[] { "Launch a place", "Saved and recent places", "Quick graphics tuning", "Allowlisted FastFlag editor", "Connect your Roblox account", "Appearance, effects, behavior" };
+            string[] names = new string[] { "Home", "Library", "Graphics", "FastFlags", "Account", "Pulse", "Settings" };
+            string[] hints = new string[] { "Launch a place", "Saved and recent places", "Quick graphics tuning", "Allowlisted FastFlag editor", "Connect your Roblox account", "Live Roblox session stats", "Appearance, effects, behavior" };
             for (int i = 0; i < names.Length; i++)
             {
                 int index = i;

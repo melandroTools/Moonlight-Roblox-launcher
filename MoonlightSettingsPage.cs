@@ -193,7 +193,7 @@ namespace MoonlightLauncher
         private List<Control> BuildBehavior()
         {
             List<Control> rows = new List<Control>();
-            rows.Add(Choice("Open on", "The page Moonlight shows at startup.", new string[] { "Home", "Library", "Graphics", "FastFlags", "Account" }, 440,
+            rows.Add(Choice("Open on", "The page Moonlight shows at startup.", new string[] { "Home", "Library", "Graphics", "FastFlags", "Account", "Pulse" }, 440,
                 delegate { return AppPreferences.StartPage; }, delegate(int v) { AppPreferences.StartPage = v; }, false));
             rows.Add(Choice("Enter key plays in", "What pressing Enter in the place box does.", new string[] { "Roblox app", "Web page" }, 270,
                 delegate { return AppPreferences.PlayInApp ? 0 : 1; }, delegate(int v) { AppPreferences.PlayInApp = v == 0; }, false));

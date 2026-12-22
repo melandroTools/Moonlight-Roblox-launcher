@@ -974,7 +974,7 @@ namespace MoonlightLauncher
         }
     }
 
-    internal enum NavIcon { Home, Library, Graphics, Flags, Account, Settings }
+    internal enum NavIcon { Home, Library, Graphics, Flags, Account, Settings, Pulse }
 
     internal sealed class NavButton : Control
     {
@@ -1089,6 +1089,15 @@ namespace MoonlightLauncher
                     case NavIcon.Account:
                         g.DrawEllipse(pen, x + w * 0.3F, y + 1.5F, w * 0.4F, h * 0.38F);
                         g.DrawArc(pen, x + 2.5F, y + h * 0.52F, w - 5F, h * 0.9F, 200, 140);
+                        break;
+                    case NavIcon.Pulse:
+                        g.DrawLines(pen, new PointF[] {
+                            new PointF(x + 1, y + h * 0.55F),
+                            new PointF(x + w * 0.30F, y + h * 0.55F),
+                            new PointF(x + w * 0.44F, y + h * 0.18F),
+                            new PointF(x + w * 0.58F, y + h * 0.82F),
+                            new PointF(x + w * 0.72F, y + h * 0.55F),
+                            new PointF(x + w - 1, y + h * 0.55F) });
                         break;
                     default:
                         g.DrawEllipse(pen, x + w * 0.3F, y + h * 0.3F, w * 0.4F, h * 0.4F);

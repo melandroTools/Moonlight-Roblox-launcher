@@ -1,6 +1,6 @@
 # Moonlight for Windows
 
-Version 2.2 **dev build**.
+Version 2.3 **dev build**.
 
 > Got this from someone unknown? Message Melandro on GitHub and download only from https://github.com/melandroTools/Moonlight-Roblox-launcher. Please do not share pirated copies.
 
@@ -14,7 +14,16 @@ Moonlight is an unofficial Windows launcher utility for Roblox experiences, buil
 - **Official account connection.** The Account page signs you in through Roblox's own OAuth 2.0 (authorization code + PKCE) in your browser. It shows your avatar, name, join date and friend/follower counts, has a public player lookup, and quick links. A sidebar chip shows who is connected.
 - **Tabbed Settings.** Appearance, Effects, Behavior (start page, Enter-key play mode, clipboard link detection, close after launch, confirm before apply, update check at launch) and Tools.
 - **Library and Graphics.** Favorites with rename, recents, graphics presets and a searchable FastFlag editor with import, export and named profiles.
-- Shortcuts: Ctrl+1..6 switch pages, Ctrl+K opens the palette.
+- Shortcuts: Ctrl+1..7 switch pages, Ctrl+K opens the palette.
+
+## New in 2.3
+
+**Pulse** is a live read on the Roblox session on this PC: running state, CPU and memory
+sparklines, session length and the newest lines from Roblox's log file. It refreshes every
+two seconds while the page is open and nothing leaves the machine. **Ctrl+7** opens it.
+
+The Home page also got a layout fix: the stat tiles and list cards were covering the hero
+card's buttons.
 
 ## New in 2.2
 
